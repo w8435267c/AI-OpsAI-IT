@@ -1,5 +1,6 @@
 """Structured-content write contracts for the existing ArticleVersion workflow."""
 
+from copy import deepcopy
 from datetime import timedelta
 
 from django.contrib.auth.models import Group
@@ -9,7 +10,7 @@ from django.utils import timezone
 
 from apps.accounts.models import User
 from apps.accounts.roles import ROLE_EDITOR, SYSTEM_ROLE_BY_CODE
-from apps.knowledge.content import RICHTEXT_BODY_FORMAT
+from apps.knowledge.content import RICHTEXT_BODY_FORMAT, richtext_media_link_ids
 from apps.knowledge.models import (
     ArticleType,
     ArticleVersionMedia,
@@ -26,6 +27,7 @@ from apps.knowledge.services import (
     autosave_draft,
     create_article,
     manual_save_draft,
+    restore_article_version,
 )
 
 
@@ -237,3 +239,135 @@ class StructuredContentWriteTests(TestCase):
         self.assertEqual(saved.body["content"][-1]["media_link_id"], str(original_link.pk))
         self.assertEqual(next_draft.body["content"][-1]["media_link_id"], str(next_link.pk))
         self.assertNotEqual(next_link.pk, original_link.pk)
+
+    def test_richtext_image_survives_successive_saves_and_restore_without_cross_version_links(self):
+        """Each editable successor owns a remapped image link, including after restore."""
+
+        article, draft = create_article(**self.create_kwargs())
+        asset = MediaAsset.objects.create(
+            kind=MediaKind.IMAGE,
+            original_name="continuity.png",
+            storage_name="tests/continuity.bin",
+            content_type="image/png",
+            size_bytes=1,
+            sha256="2" * 64,
+            scan_status=MediaScanStatus.CLEAN,
+            created_by=self.editor,
+        )
+        initial_link = ArticleVersionMedia.objects.create(
+            article_version=draft,
+            asset=asset,
+            body_position=0,
+        )
+        current = autosave_draft(
+            actor=self.editor,
+            article=article,
+            draft_id=draft.pk,
+            expected_lock_version=draft.lock_version,
+            title=draft.title,
+            summary=draft.summary,
+            applicable_scope=draft.applicable_scope,
+            body_text="client plaintext is not authoritative",
+            structured_content=_richtext_with_image(media_link_id=str(initial_link.pk)),
+            change_summary="attach image",
+        )
+        original_body = deepcopy(current.body)
+
+        saved_versions = []
+        for sequence in range(1, 4):
+            saved, current = manual_save_draft(
+                actor=self.editor,
+                article=article,
+                draft_id=current.pk,
+                expected_lock_version=current.lock_version,
+                title=f"continuous manual save {sequence}",
+                summary=current.summary,
+                applicable_scope=current.applicable_scope,
+                body_text=current.body_plaintext,
+                structured_content=current.body,
+                change_summary=f"manual save {sequence}",
+            )
+            saved_versions.append(saved)
+            current_link = ArticleVersionMedia.objects.get(article_version=current)
+            self.assertEqual(richtext_media_link_ids(current.body), {current_link.pk})
+            self.assertEqual(current_link.asset_id, asset.pk)
+            self.assertNotIn(current_link.pk, richtext_media_link_ids(saved.body))
+
+        # Autosave continues against the current remapped link, then another
+        # manual save proves the browser-side successor contract has a valid
+        # server-side counterpart.
+        autosaved = autosave_draft(
+            actor=self.editor,
+            article=article,
+            draft_id=current.pk,
+            expected_lock_version=current.lock_version,
+            title="after manual autosave",
+            summary=current.summary,
+            applicable_scope=current.applicable_scope,
+            body_text=current.body_plaintext,
+            structured_content=current.body,
+            change_summary="autosave after manual save",
+        )
+        saved_after_autosave, current = manual_save_draft(
+            actor=self.editor,
+            article=article,
+            draft_id=autosaved.pk,
+            expected_lock_version=autosaved.lock_version,
+            title="manual after autosave",
+            summary=autosaved.summary,
+            applicable_scope=autosaved.applicable_scope,
+            body_text=autosaved.body_plaintext,
+            structured_content=autosaved.body,
+            change_summary="manual after autosave",
+        )
+        self.assertEqual(saved_after_autosave.body, autosaved.body)
+
+        # Restore a historical rich-text snapshot, then prove the restored
+        # draft owns a fresh link and remains writable by both save paths.
+        source = saved_versions[0]
+        restored = restore_article_version(
+            actor=self.editor,
+            article=article,
+            source_version_id=source.pk,
+            draft_id=current.pk,
+            expected_lock_version=current.lock_version,
+            current_title=current.title,
+            current_summary=current.summary,
+            current_applicable_scope=current.applicable_scope,
+            current_body_text=current.body_plaintext,
+            current_change_summary="freeze current before restore",
+        )
+        restored_link = ArticleVersionMedia.objects.get(article_version=restored)
+        self.assertEqual(richtext_media_link_ids(restored.body), {restored_link.pk})
+        self.assertEqual(restored_link.asset_id, asset.pk)
+        self.assertNotEqual(restored_link.pk, initial_link.pk)
+        autosaved_restored = autosave_draft(
+            actor=self.editor,
+            article=article,
+            draft_id=restored.pk,
+            expected_lock_version=restored.lock_version,
+            title="autosave after restore",
+            summary=restored.summary,
+            applicable_scope=restored.applicable_scope,
+            body_text=restored.body_plaintext,
+            structured_content=restored.body,
+            change_summary="autosave restored image",
+        )
+        _saved, final_draft = manual_save_draft(
+            actor=self.editor,
+            article=article,
+            draft_id=autosaved_restored.pk,
+            expected_lock_version=autosaved_restored.lock_version,
+            title="manual after restore",
+            summary=autosaved_restored.summary,
+            applicable_scope=autosaved_restored.applicable_scope,
+            body_text=autosaved_restored.body_plaintext,
+            structured_content=autosaved_restored.body,
+            change_summary="manual restored image",
+        )
+        self.assertEqual(
+            richtext_media_link_ids(final_draft.body),
+            {ArticleVersionMedia.objects.get(article_version=final_draft).pk},
+        )
+        saved_versions[0].refresh_from_db()
+        self.assertEqual(saved_versions[0].body, original_body)

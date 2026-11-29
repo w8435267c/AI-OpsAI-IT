@@ -314,7 +314,9 @@ class ManageArticleManualSaveTests(TestCase):
             body["draft"]["change_summary"],
             "基于已保存版本 v2 继续编辑",
         )
+        self.assertIsNone(body["draft"]["proposed_category_id"])
         self.assertIsNone(body["draft"]["restored_from_version_no"])
+        self.assertEqual(body["draft"]["rich_media_urls"], {})
         self.assertTrue(body["draft"]["updated_at"])
 
         old_draft = ArticleVersion.objects.get(pk=self.draft.pk)

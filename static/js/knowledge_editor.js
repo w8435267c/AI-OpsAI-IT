@@ -352,6 +352,8 @@
       typeof payload.draft.summary === "string" &&
       isPlainObject(payload.draft.applicable_scope) &&
       typeof payload.draft.body_text === "string" &&
+      isPlainObject(payload.draft.rich_media_urls) &&
+      Object.values(payload.draft.rich_media_urls).every((url) => typeof url === "string") &&
       typeof payload.draft.change_summary === "string" &&
       (payload.draft.proposed_category_id === null || typeof payload.draft.proposed_category_id === "string") &&
       (payload.draft.restored_from_version_no === null ||
@@ -372,6 +374,18 @@
     structuredContent = payload.draft.structured_content?.format === "opsai.richtext/1"
       ? payload.draft.structured_content
       : null;
+    if (structuredContent) {
+      if (isPlainObject(payload.draft.rich_media_urls)) {
+        Object.entries(payload.draft.rich_media_urls).forEach(([mediaLinkId, url]) => {
+          if (typeof url === "string") {
+            window.opsaiRichtextEditor?.registerMedia?.(mediaLinkId, url);
+          }
+        });
+      }
+      document.dispatchEvent(
+        new CustomEvent("opsai-richtext-content-sync", { detail: structuredContent }),
+      );
+    }
     changeSummary.value = payload.draft.change_summary;
     category.value = payload.draft.proposed_category_id || "";
     if (mediaForm) {

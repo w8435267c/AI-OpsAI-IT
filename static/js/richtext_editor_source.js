@@ -137,6 +137,14 @@ window.addEventListener("DOMContentLoaded", () => {
     },
   });
   function selectedImage() { return selectedImagePos === null ? null : editor.state.doc.nodeAt(selectedImagePos); }
+  function setContent(body) {
+    if (!body || body.format !== "opsai.richtext/1" || !Array.isArray(body.content)) return false;
+    editor.commands.setContent({ type: "doc", content: body.content.map(fromServer) });
+    return true;
+  }
+  document.addEventListener("opsai-richtext-content-sync", (event) => {
+    setContent(event.detail);
+  });
   function requireImage() { if (!selectedImage()) { if (status) status.textContent = "请先单击正文中的图片。"; return false; } return true; }
   function updateSelectedImage(attrs) { if (!requireImage()) return false; const node = selectedImage(); return editor.chain().focus().command(({ tr }) => { tr.setNodeMarkup(selectedImagePos, undefined, { ...node.attrs, ...attrs }); return true; }).run(); }
   function deleteSelectedImage() { if (!requireImage()) return false; const node = selectedImage(); return editor.chain().focus().command(({ tr }) => { tr.delete(selectedImagePos, selectedImagePos + node.nodeSize); return true; }).run(); }
@@ -149,6 +157,7 @@ window.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("[data-rich-command]").forEach((button) => button.addEventListener("click", () => commands[button.dataset.richCommand]?.()));
   window.opsaiRichtextEditor = {
     getContent: () => ({ format: "opsai.richtext/1", schema_version: 1, content: editor.getJSON().content.map(toServer) }),
+    setContent,
     insertImage: (mediaLinkId, caption = "") => editor.chain().focus().insertContent({ type: "internalImage", attrs: { mediaLinkId, caption, width: "full" } }).run(),
     registerMedia: (mediaLinkId, url) => { mediaUrls[mediaLinkId] = url; },
     insertPastedImage: (token, mediaLinkId, caption = "") => {

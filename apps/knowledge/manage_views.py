@@ -831,7 +831,23 @@ def manage_article_manual_save(request: HttpRequest, kb_no: str) -> HttpResponse
                 "applicable_scope": draft.applicable_scope,
                 "body_text": draft.body_plaintext,
                 "structured_content": draft.body,
+                "rich_media_urls": {
+                    str(link.pk): reverse(
+                        "knowledge_manage:media_content",
+                        args=[kb_no, link.pk],
+                    )
+                    for link in draft.media_links.filter(
+                        is_active=True,
+                        asset__kind="image",
+                        asset__scan_status=MediaScanStatus.CLEAN,
+                    )
+                },
                 "change_summary": draft.change_summary,
+                "proposed_category_id": (
+                    str(draft.proposed_category_id)
+                    if draft.proposed_category_id is not None
+                    else None
+                ),
                 "restored_from_version_no": restored_from_version_no,
                 "updated_at": draft.updated_at.isoformat(),
             },
