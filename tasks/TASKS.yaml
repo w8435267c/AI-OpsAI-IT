@@ -1,7 +1,7 @@
 project: AI-OpsAI-IT-wagtail-poc
 branch: fusion/wagtail-poc
 version: 1
-updated_at: "2026-11-28"
+updated_at: "2026-11-29"
 
 evidence_boundary:
   - "正式 Django 工程当前已有 Task 12E 累计自动化证据：717 passed、9 skipped、571 subtests、0 failed；Django system check、迁移一致性检查、Ruff、Format、git diff --check 与 node --check 通过。9 个 skipped 项为 SQLite test settings 下的 PostgreSQL 专项。"
@@ -484,18 +484,18 @@ tasks:
   - id: "12"
     title: "开发文章创建、草稿和版本保存"
     priority: MUST
-    status: "PAUSED / IN_PROGRESS HISTORY PRESERVED"
+    status: DONE
     owner: codex
     dependencies:
       - "11"
     objective: >
-      建立正式文章创建、手动保存、自动保存、预览和版本链，并由后续正式融合任务决定
-      Wagtail 是否以及如何进入根依赖、settings、路由和正式内容模型。
+      建立 Django V1 正式文章创建、手动保存、自动保存、预览和版本链；Wagtail 正式融合
+      已按 ADR-0005 拆分为独立后续架构任务，不属于本任务的封板条件。
     acceptance:
       - "文章稳定身份、KB 编号、草稿、预览和版本链有单一权威来源。"
       - "旧 ArticleVersion、ReviewRecord 和业务指针在正式切换完成前保留。"
       - "不长期维护两套独立可编辑正文或发布状态，草稿不得影响员工正式内容。"
-      - "正式 Wagtail 依赖和模型切换必须有迁移、回退、权限与历史保留方案。"
+      - "ADR-0005 已记录 Wagtail 正式融合的独立任务、迁移、回退、权限与历史保留边界，不以 PoC 代替正式融合验收。"
     verification:
       - "计划：覆盖新增、保存、自动保存、预览、历史恢复、编号唯一性和草稿隔离测试。"
       - "计划：检查迁移图、正式 settings/URL、依赖锁定和旧历史保持。"
@@ -521,6 +521,7 @@ tasks:
         - "4b565784dbcbb8f0d9aa005797cf3cac1668f7b1"
         - "4e4a0bd25abed587c587c8bfc419b3ebe583198d"
         - "411535b32db4a40991e3c64228d018e9cebb17ed"
+        - "230e57cb14ba3e981d13617c1260e8945b32e390"
       verification:
         - "Task 12A 架构 ADR 状态为 Accepted，Commit 72029527406c17f433c3226475609a291373b55e 已在 LOCAL、GitHub、Gitee 三端同步。"
         - "Task 12B、12C、12D 已完成并同步；Task 12D 收口时三端同步 HEAD 为 1e025b9f9a96f7c63207a196dcfd916553940004。"
@@ -530,16 +531,44 @@ tasks:
         - "Task 12E 累计自动化证据为 717 passed、9 skipped、571 subtests、0 failed；Django check、makemigrations --check --dry-run、Ruff、Format、git diff --check 与 node --check 均 PASS。"
         - "Task 12E-09A 真实 Chromium 验收为 PASS_WITH_VISUAL_FINDINGS：Manage→Create→Edit→Autosave→Manual Save→History→Restore→Preview、Employee Published-only 隔离及双标签 CAS 冲突均 PASS；P0/P1/P2 为 0，P3 为 2。"
         - "Task 12E-09B 收口 Commit 411535b32db4a40991e3c64228d018e9cebb17ed 已核验，父提交为 4e4a0bd25abed587c587c8bfc419b3ebe583198d，仅更新 Task 12E 验收与治理文档。"
+        - "2026-11-29：TASK12-MANUAL-SAVE-P1-01 在仓库外 task12-manual-save-p1-01 隔离 SQLite/Web 环境完成最终浏览器补验。连续三次手工保存、自动保存与刷新、含图表历史恢复后继续保存、双标签 CAS 拒绝、员工 Published-only 与私有草稿媒体隔离、1280×720 及 390×844 核心交互均通过；无新 P0/P1。"
+        - "2026-11-29：AT12-03、AT12-11、AT12-13 在独立 ClamAV 与 18013 合成隔离环境实际通过；负责人最终验收结论为 PASS，并批准 Task 12 正式封板。"
       notes:
         - "Task 12A“正式写入契约与融合范围冻结”已 DONE / SYNCED；docs/07-ADR/0003-Task12正式文章写入与版本链架构决策.md 是 Task 12B～12E 的正式实施基线。"
         - "Task 12B“最小 Model / Migration 增量”、Task 12C“KB 编号服务与原子 Article 创建”和 Task 12D“版本写入与历史恢复”均为 DONE / SYNCED。"
         - "Task 12D-00 为 DONE / SYNCED，Task 12D-01 为 DESIGN PASS，Task 12D-02～12D-06 均为 DONE / SYNCED。"
         - "Task 12D 已形成 autosave expected_lock_version 乐观 CAS、manual save 的 DRAFT(n) → SAVED(n) + 新 DRAFT、Article 行锁下 max(version_no)+1、SAVED 历史不可变及 restored_from_version 恢复血缘；current_published_version 不变，员工仍只读取 PUBLISHED。"
+        - "2026-11-29：早期安全隔离验收发现的手工保存 P1 已由 TASK12-MANUAL-SAVE-P1-01 修复并完成最终浏览器补验；历史 757 passed 结果仍是修复前证据，最终代码自动化证据为历史专项 25 passed、55 subtests，以及知识/审核回归 758 passed、23 skipped、682 subtests。"
         - "Task 12E 已为 DONE / ACCEPTED；Task 12E-09A 验收等级为 PASS_WITH_VISUAL_FINDINGS，两项 P3 仅进入管理端 UI 统一精修 Backlog，不阻塞收口。"
         - "Task 12E-09B 已由 Commit 411535b32db4a40991e3c64228d018e9cebb17ed 收口；这是 Task 12 暂停前的历史完成证据，不表示主任务已经封板。"
-        - "Task 12 因本地演示验收优先保持 PAUSED / IN_PROGRESS HISTORY PRESERVED；正式封板仍缺负责人最终验收、390 × 844 窄屏视觉验收或负责人明确书面豁免、Gitee 当前远端 HEAD 核验及必要治理文件同步；缺一不得标记 DONE、ACCEPTED 或 SYNCED。"
+        - "Task 12 于 2026-11-29 经负责人最终验收 PASS 正式封板为 DONE。此前 VERIFY / OWNER ACCEPTANCE PENDING 为历史阶段记录；Task 13、Task 14 及 WAGTAIL-FORMAL-INTEGRATION-01 状态与依赖不变。"
         - "Task 12D 的临时 PostgreSQL 并发证据不解除 8J；Task 13 继续 BACKLOG / unassigned，并负责 submit、review、approve、reject、publish 与 republish。"
         - "正式内容权威保持 Article + ArticleVersion；Wagtail 在 Task 12 V1 延期，不进入正式依赖、settings、路由、模型或 Revision 双写链路。"
+        - "2026-11-28 负责人以 ADR-0005 批准方案 B：Task 12 V1 封板以 ADR-0003 的 Django 业务能力为准；原始 Wagtail 融合范围、F01～F08 与暂停原因均保留为历史，不删除或改写。"
+        - "Wagtail 正式融合已独立登记为 WAGTAIL-FORMAL-INTEGRATION-01，且不是 Task 13～20 的强制前置；Task 12 的安全回归、390×844 窄屏浏览器验收及负责人最终确认均已完成。"
+
+  - id: "WAGTAIL-FORMAL-INTEGRATION-01"
+    title: "Wagtail 正式融合与架构迁移"
+    priority: SHOULD
+    status: BACKLOG
+    owner: unassigned
+    dependencies: []
+    objective: >
+      在不降低 OpsAI 权限、事务、版本隔离、安全与数据一致性要求的前提下，
+      将经过验证的 Wagtail 技术方向作为独立架构演进正式接入；本任务不属于当前 V1.1A Task 13～20 的强制前置。
+    acceptance:
+      - "正式根依赖、settings 和路由接入已完成，并未维护 Django 与 Wagtail 两套独立可编辑正文或发布状态。"
+      - "KnowledgeContent 等正式模型方案、ArticleVersion/ReviewRecord 历史映射、唯一权威读写来源和发布状态切换已完成可追溯设计与实现。"
+      - "权限封口、事务/审计/Outbox 边界、正式数据库迁移、数据一致性验证、持久 PostgreSQL 验收、回退方案和回退演练均有独立证据。"
+      - "F01～F08 历史实验仅作为输入；不得以 PoC、SQLite 或实验 URL 代替正式验收。"
+    verification:
+      - "待独立授权后制定迁移、权限、历史保留、回退和隔离/持久 PostgreSQL 验收计划。"
+    result:
+      commits: []
+      verification: []
+    notes:
+      - "由 ADR-0005 于 2026-11-28 新增，暂不分配执行者，不授权实施。"
+      - "不成为 Task 13、Task 14 或其他 V1.1A 后续任务的强制依赖。"
 
   - id: "13"
     title: "开发提交审核、批准、驳回和发布事务"

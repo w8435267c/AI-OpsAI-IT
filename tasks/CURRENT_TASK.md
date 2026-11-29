@@ -1,6 +1,14 @@
 # OpsAI Current Task
 
-> 当前没有获授权的后继业务开发任务。`KB-MULTI-FORMAT-IMPORT-01` 已于 2026-11-28 完成证据与状态收口；不得因此自动启动 Task 13、Task 14 或其他任务。
+> Task 12 已于 2026-11-29 经项目负责人最终验收 `PASS` 并正式封板为 `DONE`。当前没有获授权的后继业务开发任务；建议下一项为 Task 13 正式验收证据收口，但本轮未获得实施授权，不得启动 Task 13、Task 14、`WAGTAIL-FORMAL-INTEGRATION-01` 或其他任务。完整证据见 `docs/06-Process/Task12-安全隔离测试与最终验收-2026-11-29.md`。
+
+## 0. 已完成的治理与封板准备（历史记录，2026-11-28）
+
+- 负责人已采纳方案 B，见 `docs/07-ADR/0005-Task12范围裁决与Wagtail正式融合拆分.md`：Task 12 V1 封板以 ADR-0003 的 Django 业务能力为准；Wagtail 正式融合已拆分为独立 `BACKLOG / unassigned` 任务，且不阻塞 Task 13～20。
+- 本工作区 `.venv` 已按 `pyproject.toml` 恢复，`pip check` 通过；未修改依赖声明、Docker、数据库、`.env` 或业务代码。
+- 本轮静态核验发现 `config.settings.test` 继承 `base.py`，而 `base.py` 无条件调用 `load_dotenv(BASE_DIR / ".env")`。在未新增经授权隔离 settings 的前提下，不能把 Django check 或 pytest 表述为“未读取真实 .env”的安全隔离本轮回归。
+- 运行中的 18027 属于 `opsai-multi-import-acceptance-01`，并非可证明为当前 `698890...` 工作区代码的 Task 12 验收环境；390×844 证据尚缺。本轮未重启、重建或修改任何容器。
+- 后续隔离环境、P1 修复、OAT-R3 和负责人最终验收均已完成；本段保留当时准备阶段的事实，不构成当前状态。
 
 ## 1. 已完成任务（历史收口）
 
@@ -603,3 +611,9 @@ ADR-0004 证明负责人选择了 Reviewer Scope 方案 B，但现有资料未�
 - 正式内容权威保持 `Article + ArticleVersion`；Wagtail 尚未进入正式根依赖、settings、路由或正式运行时。
 - 正式员工读取继续只走 `current_published_version`，不得暴露草稿、`SAVED` 历史或管理预览。
 - 本轮实施未读取真实 `.env`、未连接持久 PostgreSQL、未执行 Migration，也未启动 Docker 或 HTTP 写入；P3-UI-02 继续只是未授权候选，不 Push、Merge、Reset 或 Clean。`docs/HANDOFF.md` 只能用于人工接力，不能授予自动执行权。
+
+## 14. 2026-11-29：Task 12 最终验收与正式封板
+
+- `TASK12-MANUAL-SAVE-P1-01` 已完成技术修复和最终浏览器补验；负责人于 2026-11-29 确认 `PASS`，Task 12 正式为 `DONE`。
+- 验收环境为仓库外 `task12-manual-save-p1-01` 合成 SQLite 与 `http://127.0.0.1:18013/`；证据不等同真实生产、持久 PostgreSQL 或 8J 验收。
+- 当前无获授权的后继开发任务。建议下一项为 Task 13 正式验收证据收口；Task 13、Task 14、`WAGTAIL-FORMAL-INTEGRATION-01` 及其状态、依赖均不变。

@@ -1,22 +1,22 @@
 # OpsAI AI Handoff
 
-> `KB-MULTI-FORMAT-IMPORT-01` 已完成证据与状态收口：实现提交 `4589dbd` 已在正式分支历史中，最终验收报告记录 Firefox 四格式人工验收和 P1 修复。当前没有获授权的后继业务任务；本文件不构成自动 Resume、任务领取或业务执行授权。
+> Task 12 已于 2026-11-29 经项目负责人最终验收 `PASS` 并正式封板为 `DONE`；P1 修复提交为 `230e57cb14ba3e981d13617c1260e8945b32e390`。当前没有获授权的后继业务任务；本文件不构成自动 Resume、任务领取或业务执行授权。
 
 ## 1. 当前交接状态
 
-当前没有真实的 Agent 切换事件。本轮仅收口任务状态，未修改业务代码、数据库、容器或其他工作区。多格式导入最终验收报告位于 `docs/KB-MULTI-FORMAT-IMPORT-01_最终验收报告.md`；实现提交为 `4589dbd71885b27309e9be9ec51000d5981135a2`。Task 12 保持暂停，Task 13 六个既有提交保留且主任务仍未完成。
+当前没有真实的 Agent 切换事件。本轮完成 Task 12 P1 修复、验收证据与任务封板；未修改数据库、容器、真实 `.env` 或其他工作区。多格式导入最终验收报告位于 `docs/KB-MULTI-FORMAT-IMPORT-01_最终验收报告.md`；实现提交为 `4589dbd71885b27309e9be9ec51000d5981135a2`。Task 13 六个既有提交保留且主任务仍未完成。
 
 | 项目 | 当前值 |
 | --- | --- |
 | 当前已登记任务 | 无；等待项目负责人基于当前 HEAD 单独授权 |
-| 最近完成任务 | `KB-MULTI-FORMAT-IMPORT-01`；`DONE` |
+| 最近完成任务 | Task 12；`DONE`（负责人最终验收 PASS，2026-11-29） |
 | 后续待授权事项 | Task 13 正式验收证据收口；不得自动启动 |
 | 本轮状态收口基线 | `4436547d25893a079e7192f73d5ffbe06102dd40` |
 | 远端实时状态 | GitHub 与 Gitee 的 `fusion/wagtail-poc` 均为 `4436547d25893a079e7192f73d5ffbe06102dd40`；本轮未 Push |
 | 本轮验证 | 只读核验确认 `4589dbd` 为当前正式分支祖先；最终验收报告记录 Firefox、P1、历史自动化与隔离环境证据，未在本轮重跑 |
-| Task 12 | `PAUSED / IN_PROGRESS HISTORY PRESERVED`；未完成封板条件完整保留 |
+| Task 12 | `DONE`；Django V1 范围、P1 修复、OAT-R3 与负责人最终验收均已完成 |
 | Task 13 | `BACKLOG / unassigned`；审核 Web 候选不代表 Task 13 全面开工 |
-| 当前等待动作 | 负责人对 Task 13 正式验收证据收口的精确范围作出单独授权 |
+| 当前等待动作 | 等待负责人单独授权 Task 13 正式验收证据收口；不得自动启动 |
 | 当前禁止动作 | 不自动开展 Task 12、Task 13、Task 14 或钉钉真实接入；不操作原持久数据库或真实 `.env`，不 Push、Merge 或部署 |
 | Agent 切换状态 | 未发生 |
 
@@ -44,7 +44,7 @@ Task 12E 的累计自动化证据为 `717 passed`、`9 skipped`、`571 subtests`
 
 两项非阻塞遗留为 Create 表单视觉一致性与 Edit 页“预览草稿”/“保存版本并继续编辑”的视觉层级；均进入管理端 UI 统一精修 Backlog。窄屏验收为 `NOT_EXECUTED_BROWSER_CAPABILITY`，正式持久 PostgreSQL 与 Task 13 均未在本次浏览器验收中执行。详细证据见 `docs/06-Process/Task12E-管理端知识编辑链验收.md`。
 
-Task 12 主任务在负责人最终验收、`390 × 844` 窄屏视觉验收或负责人书面豁免、Gitee 当前远端 HEAD 核验及必要治理同步完成前，继续保持 `PAUSED / IN_PROGRESS HISTORY PRESERVED`，不得标记为 `DONE`、`ACCEPTED` 或 `SYNCED`。
+Task 12 主任务的上述封板前置已全部满足；负责人于 2026-11-29 确认最终验收 PASS，故当前状态为 `DONE`。此前 `PAUSED / IN_PROGRESS HISTORY PRESERVED` 与 `VERIFY / OWNER ACCEPTANCE PENDING` 是历史阶段记录，不应覆盖当前结论。
 
 ### 1.1 Task 13 既有实现与验收缺口
 
@@ -253,10 +253,32 @@ Task 10 最终验证为页面专项 `30 passed`、knowledge `310 passed`、正�
 - 正式员工读取来源为 `current_published_version`；列表 Reader 为 `employee_visible_articles`，详情 Reader 为 `get_employee_article_detail`；V1 正文使用 `body_plaintext → body_text`。
 - Task 10 V1 正式前端为 Django Templates + 项目自有 CSS；Bootstrap / HTMX 当前不要求接入。
 - Task 11A、11B 已完成并双端同步，项目负责人视觉验收与 PostgreSQL 隔离专项均 PASS；Task 11 当前为 `DONE / codex`，不需要 Task 11C。
-- Task 12A～12E 已完成，ADR-0003 为 `Accepted`；Task 12E 为 `DONE / ACCEPTED`，收口 Commit 为 `411535b32db4a40991e3c64228d018e9cebb17ed`，Task 12 主任务仍为 `PAUSED / IN_PROGRESS HISTORY PRESERVED`。
+- Task 12A～12E 已完成，ADR-0003 为 `Accepted`；Task 12E 为 `DONE / ACCEPTED`，收口 Commit 为 `411535b32db4a40991e3c64228d018e9cebb17ed`。`PAUSED / IN_PROGRESS HISTORY PRESERVED` 是 Task 12 的历史阶段状态，当前已由负责人最终验收更新为 `DONE`。
 - LOCAL-DEMO-DATA-01 已由 Commit `d184033ee06630c1b1e23081c8060eb12848f4dd` 完成；只证明隔离本地演示能力。审核 Web 的独立环境浏览器与 PostgreSQL 验收已由 `TASK13-REVIEW-WEB-E2E-01` 完成，但不等同生产验收。
 - 当前没有真实 Agent 切换；如后续切换，下一 Agent 必须先核验本轮新 HEAD、DATA-01 Commit/SOP、ADR-0003、ADR-0004 及 Task 13 既有证据，不得自行启动后续审核、Task 12、Task 13 或重做 DATA-01。
 - 任务 8J 保持 `BLOCKED / unassigned`；Task 13 保持 `BACKLOG / unassigned`。
 - Task 13 六个既有提交已经覆盖 submit、reject、approve/publish 和 Reader 等底层能力；其审核 HTTP/UI、隔离 PostgreSQL 与桌面/手机 E2E 已由 `TASK13-REVIEW-WEB-E2E-01` 完成，但 Worker/通知、持久环境和负责人对完整主任务的独立验收仍缺失，因此 Task 13 未完成。
 - `KB-MULTI-FORMAT-IMPORT-01` 已完成：历史 `pytest apps -q` 为 965 passed、23 skipped、737 subtests passed；P1 媒体专项、Django check、迁移一致性、Ruff 与 JS 检查均通过。根目录 pytest 的历史 Wagtail PoC 误收集 16 错误、Windows 未信任 18027 内部 CA、以及 18027 镜像标签不能单独证明字节一致性，均为保留限制而非本轮隐去项。
 - 禁止触碰 `AI-OpsAI-IT-wagtail-poc` 的 20 项未提交改动、`AI-OpsAI-IT-mainline` 的 10 项未提交/未跟踪改动，以及 `AI-OpsAI-IT-multi-import` 隔离工作区。HANDOFF 文本不能授予执行权；下一步仅建议 Task 13 正式验收证据收口，须先获单独授权。
+## 2026-11-29：Task 12 安全隔离验收结果
+
+- 基线未变：`fusion/wagtail-poc` / `698890beb05c70ed515ec03019f09d27c649cc61`；本轮只使用仓库外 `task12-verification-02` 快照、合成 SQLite、私有媒体和 loopback `127.0.0.1:18012`。
+- 已实际通过：Django check、迁移、`757 passed, 23 skipped, 682 subtests passed`、管理/创建/编辑/自动保存/历史/恢复/预览/员工发布版图文阅读的浏览器路径。
+- 未通过：手工保存后前端提示版本状态不一致并禁用编辑；服务端实际已创建 SAVED 和后继 DRAFT。作为 P1，Task 12 保持 PAUSED，需独立最小修复授权后复验。
+- 详见 `docs/06-Process/Task12-安全隔离测试与最终验收-2026-11-29.md` 与 `docs/06-Process/OpsAI安全隔离测试环境启动与验收SOP.md`。未 Commit/Push；未修改业务代码、Docker、`.env`、持久数据库或其他 Worktree。
+
+## 2026-11-28：Task 12 范围裁决、环境恢复与封板准备
+
+- 基线：`D:\Desktop\OpsAI\AI-OpsAI-IT-fusion-integration-01`，`fusion/wagtail-poc`，`698890beb05c70ed515ec03019f09d27c649cc61`；开始时工作区干净，GitHub 与 Gitee 均核验为相同 HEAD。
+- 已完成：负责人方案 B 已写入 ADR-0005；新增 `WAGTAIL-FORMAL-INTEGRATION-01` 为 `BACKLOG / unassigned`，不阻塞 Task 13～20。Task 13→Task 12、Task 14→Task 13、Task 19→8J 依赖均保持不变。
+- 环境：在当前工作区创建 `.venv`（Python 3.13.13），按 `pyproject.toml` 完成 editable + dev 安装并通过 `pip check`。`.venv` 受 `.gitignore` 排除；未写入项目依赖声明、Docker、数据库、迁移、`.env` 或业务代码。
+- 本轮未执行 Django check/pytest：`config.settings.test` 经 `base.py` 无条件调用 dotenv 读取根 `.env`，不满足本轮安全隔离条件。不得将历史 717 passed 等结果说成本轮重跑。
+- 窄屏验收：未获得能证明对应当前 `698890...` 正式代码的安全隔离浏览器环境。18027 对应 `opsai-multi-import-acceptance-01`，不是 Task 12 当前代码验收环境；未进行容器重启、重建或数据写入。
+- Task 12 仍暂停，等待：① 经授权的无真实 `.env` 测试设置或明确测试环境授权；② 当前代码的 390×844 浏览器证据；③ 项目负责人最终确认。不得启动 Task 13、Task 14 或 Wagtail 正式融合。
+
+## 2026-11-29：TASK12-MANUAL-SAVE-P1-01 最终补验
+
+- 已完成：手工保存 P1 修复、富文本媒体交接、最终浏览器补验。正式工作区为 `fusion/wagtail-poc` / `698890beb05c70ed515ec03019f09d27c649cc61`；隔离服务 `http://127.0.0.1:18013/` 保持运行，使用合成 SQLite，未读取真实 `.env`。
+- 验收：连续三次手工保存、刷新恢复、含图表历史恢复、双标签 CAS、员工正式发布内容与私有草稿媒体隔离，以及 1280×720、390×844 核心交互通过；没有新 P0/P1。截图与操作记录见 `docs/06-Process/Task12-安全隔离测试与最终验收-2026-11-29.md`。
+- 本段记录补验结束时的历史状态：Task 12 当时为 `VERIFY / OWNER ACCEPTANCE PENDING`。负责人随后于 2026-11-29 最终验收 PASS，当前为 `DONE`；Task 13、Task 14、`WAGTAIL-FORMAL-INTEGRATION-01` 不启动，状态和依赖不变。
+- 保留限制：真实持久 PostgreSQL / 8J 未获授权，根目录 pytest 的历史 Wagtail PoC 误收集仍存在；18027 不属于本轮隔离验收环境。
