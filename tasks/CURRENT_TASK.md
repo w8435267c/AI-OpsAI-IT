@@ -1,6 +1,6 @@
 # OpsAI Current Task
 
-> Task 12 已于 2026-11-29 经项目负责人最终验收 `PASS` 并正式封板为 `DONE`。当前没有获授权的后继业务开发任务；建议下一项为 Task 13 正式验收证据收口，但本轮未获得实施授权，不得启动 Task 13、Task 14、`WAGTAIL-FORMAL-INTEGRATION-01` 或其他任务。完整证据见 `docs/06-Process/Task12-安全隔离测试与最终验收-2026-11-29.md`。
+> Task 13 已于 2026-11-29 完成正式验收证据收口并标记为 `DONE`；Task 12 的显式依赖保持且已满足。当前没有获授权的后继业务开发任务；建议下一项为 Task 14，但必须由项目负责人基于本次收口后的完整 HEAD 单独授权，不得自动启动。Task 13 证据见 `docs/06-Process/Task13-正式验收收口-2026-11-29.md`。
 
 ## 0. 已完成的治理与封板准备（历史记录，2026-11-28）
 
@@ -603,10 +603,9 @@ ADR-0004 证明负责人选择了 Reviewer Scope 方案 B，但现有资料未�
 
 继续禁止修改业务实现、其他测试、治理文件以外的文件、历史 Evidence、临时 settings 或数据库文件；禁止 Push、Merge、Reset、Clean，不得自动启动 HTTP/UI 或其他任务。
 
-## 13. 持续边界
+## 13. 持续边界（历史记录）
 
-- Task 12 历史成果全部保留，主任务以 `PAUSED / IN_PROGRESS HISTORY PRESERVED` 暂缓；尚缺负责人最终验收、`390 × 844` 窄屏视觉验收或书面豁免、Gitee 当前远端核验及必要治理同步，不得标记为 DONE。
-- Task 13 主任务继续为 `BACKLOG / unassigned`；Task 13-08 核心修复与 Task 13-08-ARCHIVE 归档均为 `DONE / unassigned`，但不代表 Task 13 全面完成。
+- 本段中 Task 12 暂缓及 Task 13 BACKLOG 的表述属于当时阶段记录；后续负责人验收、OAT-R3 与本轮正式证据收口已经分别使 Task 12、Task 13 成为 `DONE`，不得将历史状态覆盖当前结论。
 - 001 和 002 的 Worktree、Evidence、未跟踪文件与 002 已停止容器必须原样保留，不得覆盖或清理。
 - 正式内容权威保持 `Article + ArticleVersion`；Wagtail 尚未进入正式根依赖、settings、路由或正式运行时。
 - 正式员工读取继续只走 `current_published_version`，不得暴露草稿、`SAVED` 历史或管理预览。
@@ -616,4 +615,11 @@ ADR-0004 证明负责人选择了 Reviewer Scope 方案 B，但现有资料未�
 
 - `TASK12-MANUAL-SAVE-P1-01` 已完成技术修复和最终浏览器补验；负责人于 2026-11-29 确认 `PASS`，Task 12 正式为 `DONE`。
 - 验收环境为仓库外 `task12-manual-save-p1-01` 合成 SQLite 与 `http://127.0.0.1:18013/`；证据不等同真实生产、持久 PostgreSQL 或 8J 验收。
-- 当前无获授权的后继开发任务。建议下一项为 Task 13 正式验收证据收口；Task 13、Task 14、`WAGTAIL-FORMAL-INTEGRATION-01` 及其状态、依赖均不变。
+- 当时无获授权的后继开发任务，故建议下一项为 Task 13 正式验收证据收口。该收口已在后续阶段完成；Task 14 及 `WAGTAIL-FORMAL-INTEGRATION-01` 仍未获得启动授权。
+
+## 15. 2026-11-29：Task 13 正式验收证据收口
+
+- Task 12 已为 `DONE`，Task 13 对 Task 12 的原始依赖未删除且已满足。
+- Task 13 的四项原始验收条件均已具备实现、历史隔离 PostgreSQL、Web E2E 与本轮增量回归证据；本轮实际增量回归为 `104 passed, 134 subtests passed`，在 18013 合成 SQLite 隔离快照执行。
+- Task 13-07 的 `FAILED / BLOCKED` 是保留的历史失败记录；Task 13-08 修复及修正夹具 PostgreSQL `14 PASS` 是后继证据，不改写该历史结论。
+- Task 13 更新为 `DONE`。当前不存在获授权的后继开发任务；Task 14、Task 16、8J 与 `WAGTAIL-FORMAL-INTEGRATION-01` 的状态和边界不变。

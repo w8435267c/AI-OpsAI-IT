@@ -573,7 +573,7 @@ tasks:
   - id: "13"
     title: "开发提交审核、批准、驳回和发布事务"
     priority: MUST
-    status: BACKLOG
+    status: DONE
     owner: unassigned
     dependencies:
       - "12"
@@ -603,18 +603,22 @@ tasks:
         - "e88bf8e 已实现驳回、唯一审核记录、后继 Draft、审计/Outbox/幂等；历史提交记录 800 passed、9 skipped、657 subtests，Approve-vs-Reject 等真实竞争未验收。"
         - "e422b16 已实现原子批准发布/重新发布、旧版本 SUPERSEDED、指针切换及后继 Draft；历史提交记录 818 passed、9 skipped、697 subtests，双 Reviewer、锁等待和事务隔离未验收。"
         - "5bf0632 已实现五类只读审核 Reader；历史提交记录 827 passed、9 skipped、712 subtests，无 HTTP/UI，尚待独立验收。"
+        - "2026-11-29：TASK13-REVIEW-WEB-E2E-01 已在隔离 PostgreSQL 环境完成 114 项定向回归、桌面 1280×720 和手机 390×844 浏览器验收；五阶段均 PASS。"
+        - "2026-11-29：当前 HEAD 的 18013 合成 SQLite 隔离增量回归为 104 passed、134 subtests passed，覆盖提交、驳回、批准发布、审核 Reader/Web、审核权限基础与富文本媒体关联。"
       notes:
         - "六个提交按负责人决定保留并登记为已有实现、待治理确认与独立验收；代码已提交不等于正式验收通过。"
         - "ADR-0004 证明负责人选择 Reviewer Scope 方案 B；现有资料未发现六项实现各自完整的历史开工授权或负责人独立验收记录，本轮不作追认。"
-        - "Task 13 正式状态继续为 BACKLOG / unassigned；Task 13-07 历史验收、Task 13-08 已完成核心修复与 Task 13-08-ARCHIVE 已完成归档均为局部例外，不代表 Task 13 全面开工、整体完成或六个既有提交已通过负责人验收。"
-        - "尚缺 PostgreSQL 持久数据兼容预检、HTTP/UI、Outbox Worker/通知及负责人独立验收；13-08-002 的 14 PASS 是修正夹具下的隔离并发证据，不等于持久环境或 Task 13 整体验收。"
+        - "上述 BACKLOG 判断为历史治理记录。本轮按原始四项验收标准完成正式证据收口：Task 13-07 历史验收、Task 13-08 核心修复与 PG07 归档均保留其原有事实，不改写历史 FAILED/BLOCKED。"
+        - "历史资料中的持久数据兼容预检、Outbox Worker/通知和负责人独立验收缺口，分别受 8J、Task 16 与当时治理阶段约束；本轮不将其误写为 Task 13 原始验收缺口，也不宣称持久环境或生产验证。"
         - "apps/workflow/tests/test_pg_concurrency.py 归档前原始版本 SHA-256 为 08E6DAE26FFD8959592C47FB77BA5604B69A2543308F36CDB855C08D7E143E23；已验证修正版本 SHA-256 为 4C994737B880CDFE1E75391B99C601F94D702F149B4EFBBEB6AC9C500260854A，后者已由 Commit a066b8e158d53770b2f9dab5e2c7e70c87817975 正式纳入 Git。"
         - "Task 13-07-001 因指定 Worktree 和 Evidence 在门禁检查时已存在而 BLOCKED，未启动 PostgreSQL、Migration 或并发测试；001 现场继续原样封存。"
         - "Task 13-07-002 已在批准基线 9fbc74843c339bc712ca59dc67e7bc28e22ef9d8 上完成一次执行：14 项、6 PASS、7 FAIL、1 ERROR、0 SKIPPED且未重跑，正式结论为 FAILED。"
         - "Task 13-07-002 已确认 Submit/Reject 的 Article 行锁查询因联表加载可空 current_published_version 而触发 PostgreSQL 错误 FOR UPDATE cannot be applied to the nullable side of an outer join。"
         - "Task 13-07 历史状态保持 BLOCKED / unassigned；其暴露的缺陷已有 Task 13-08 核心修复和 13-08-002 的 14 PASS 后继证据，但不得据此改写历史 FAILED/BLOCKED 结论。"
-        - "Task 13-08 核心修复与 PG07 后继归档均已 DONE；Task 13 主任务继续保持 BACKLOG / unassigned。"
+        - "Task 13-08 核心修复与 PG07 后继归档均已 DONE；本轮 Task 13 主任务基于完整原始验收证据更新为 DONE。"
         - '001/002 Worktree 与 Evidence 必须原样保留；002 已停止容器不得操作或清理；归档前原始测试文件 SHA-256 继续作为历史证据保留为 08E6DAE26FFD8959592C47FB77BA5604B69A2543308F36CDB855C08D7E143E23。'
+        - "2026-11-29 正式收口：Task 12 已 DONE，四项原始 Task 13 验收条件均具备实现、隔离 PostgreSQL、Web E2E 与本轮增量回归证据；Task 13 更新为 DONE。Task 13-07 的 FAILED/BLOCKED 仅为历史证据，不被改写。"
+        - "Outbox Worker/通知投递与重试属于 Task 16，反馈、下架与复审属于 Task 14；8J 持久 PostgreSQL授权限制、生产上线和钉钉真实集成均不是本 Task 13 收口的完成声明。"
 
   - id: "13-07"
     title: "PostgreSQL 17.11 一次性隔离并发与事务技术验收"
