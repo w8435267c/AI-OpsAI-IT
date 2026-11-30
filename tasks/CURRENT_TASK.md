@@ -1,6 +1,6 @@
 # OpsAI Current Task
 
-> 当前唯一获授权任务：Task 14「开发反馈、下架和复审」，状态为 `IN_PROGRESS / codex`；本轮唯一执行阶段为 Task 14A「现有能力映射与知识生命周期契约」。起始 HEAD：`894483ab1fd60ce72e8225d08a58a54586d9a80e`。仅允许治理文档与 Task 14A 规划文档变更；不得修改业务代码、模型、迁移、配置或启动 Task 14B。Task 12、Task 13 均为 `DONE`。
+> 当前唯一获授权任务：`OPSAI-TWO-PORTAL-SIMPLIFICATION-01`「OpsAI 双端化与知识自主发布改造」，状态为 `IN_PROGRESS / codex`。V1.1B 已由负责人正式批准，允许开展 S01～S05；Task 14 暂停，14A 历史成果保留，Task 14B 不得自动启动。Task 12、Task 13 均为 `DONE`。
 
 ## 0. 已完成的治理与封板准备（历史记录，2026-11-28）
 

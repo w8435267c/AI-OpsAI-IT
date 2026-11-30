@@ -893,10 +893,11 @@ tasks:
   - id: "14"
     title: "开发反馈、下架和复审"
     priority: MUST
-    status: IN_PROGRESS
-    owner: codex
+    status: PAUSED
+    owner: unassigned
     dependencies:
       - "13"
+      - "OPSAI-TWO-PORTAL-SIMPLIFICATION-01"
     objective: >
       实现反馈处理、紧急下架、到期复审和受控恢复，并永久保留必要审核与审计记录。
     acceptance:
@@ -909,8 +910,30 @@ tasks:
       commits: []
       verification: []
       notes:
-        - "2026-11-29：负责人授权启动 Task 14；当前唯一执行阶段为 Task 14A（现有能力映射与知识生命周期契约）。本轮不修改业务代码、模型或迁移，不自动启动 14B。"
-        - "Task 14A 设计与实施规划见 docs/06-Process/Task14A-现有能力映射与生命周期契约.md；后续 14B 仍需基于本轮结果取得单独实施授权。"
+        - "2026-11-29：Task 14A 已完成能力映射与生命周期契约，历史成果见 docs/06-Process/Task14A-现有能力映射与生命周期契约.md。"
+        - "2026-11-30：因 V1.1B 双端化与自主发布策略暂停；14B～14F 须先依赖 OPSAI-TWO-PORTAL-SIMPLIFICATION-01，不得自动启动。"
+
+  - id: "OPSAI-TWO-PORTAL-SIMPLIFICATION-01"
+    title: "OpsAI 双端化与知识自主发布改造"
+    priority: MUST
+    status: IN_PROGRESS
+    owner: codex
+    dependencies:
+      - "13"
+    objective: >
+      在保留原独立审核能力的前提下，收敛用户端与管理端入口，为具有明确业务权限和空间范围的知识管理员实现受控自主发布。
+    acceptance:
+      - "V1.1B PRD、ADR、任务池和四份治理文件一致；原 Task 14A 证据保留。"
+      - "旧编辑员、审核员、ReviewerSpaceScope、审核 Service 与历史记录兼容，且不自动提权。"
+      - "自主发布具备服务端权限、空间、CAS、媒体、事务、审计、Outbox、幂等与并发保护。"
+      - "在独立合成 PostgreSQL 和真实桌面/手机浏览器完成本专项验收；不操作真实环境。"
+    verification:
+      - "按 S01～S05 分阶段执行代码、迁移、权限、服务、媒体、并发、浏览器和静态检查。"
+    result:
+      commits: []
+      verification: []
+      notes:
+        - "2026-11-30：负责人正式批准 V1.1B 六项双端化决策；Task 14 暂停并依赖本专项。"
 
   - id: "PILOT-LOCAL-LOGIN-MVP-01"
     title: "内部试点正式员工用户名密码登录 MVP"

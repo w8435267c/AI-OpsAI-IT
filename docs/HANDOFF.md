@@ -1,6 +1,6 @@
 # OpsAI AI Handoff
 
-> Task 14 已获负责人授权启动；当前唯一执行阶段为 Task 14A「现有能力映射与知识生命周期契约」，起始 HEAD 为 `894483ab1fd60ce72e8225d08a58a54586d9a80e`。本轮只允许任务治理和规划文档变更，不构成 Task 14B 或后续业务实施授权。
+> 当前唯一获授权任务为 `OPSAI-TWO-PORTAL-SIMPLIFICATION-01`「OpsAI 双端化与知识自主发布改造」。V1.1B 六项决策已批准，允许 S01～S05；Task 14 暂停，Task 14A 历史成果保留，Task 14B 不得自动启动。
 
 ## 1. 当前交接状态
 
@@ -8,9 +8,9 @@
 
 | 项目 | 当前值 |
 | --- | --- |
-| 当前已登记任务 | Task 14A；Task 14 `IN_PROGRESS / codex` |
+| 当前已登记任务 | `OPSAI-TWO-PORTAL-SIMPLIFICATION-01`；`IN_PROGRESS / codex` |
 | 最近完成任务 | Task 13；`DONE`（正式验收证据收口，2026-11-29） |
-| 后续待授权事项 | Task 14B；不得自动启动 |
+| 后续待授权事项 | Task 14B，依赖本专项；不得自动启动 |
 | 本轮开工基线 | `894483ab1fd60ce72e8225d08a58a54586d9a80e` |
 | 远端实时状态 | GitHub 与 Gitee 的 `fusion/wagtail-poc` 均为 `894483ab1fd60ce72e8225d08a58a54586d9a80e`；Task 14A 本轮不 Push |
 | 本轮验证 | 只读核验确认 `4589dbd` 为当前正式分支祖先；最终验收报告记录 Firefox、P1、历史自动化与隔离环境证据，未在本轮重跑 |

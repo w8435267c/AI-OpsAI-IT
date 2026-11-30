@@ -6,17 +6,17 @@
 
 | 项目 | 当前状态 |
 | --- | --- |
-| 快照日期 | 2026-11-29 |
+| 快照日期 | 2026-11-30 |
 | 当前工作区 | `D:\Desktop\OpsAI\AI-OpsAI-IT-fusion-integration-01` |
 | 当前分支 | `fusion/wagtail-poc` |
 | 本轮开工基线 HEAD | `894483ab1fd60ce72e8225d08a58a54586d9a80e` |
 | 远端实时核验 | GitHub 与 Gitee 的 `fusion/wagtail-poc` 均为 `894483ab1fd60ce72e8225d08a58a54586d9a80e`；Task 14A 开工前本地工作区干净，本轮不 Push |
-| 当前阶段 | Task 14 已获授权启动；当前唯一执行阶段为 Task 14A，尚未授权 Task 14B 实施 |
+| 当前阶段 | V1.1B 双端化与知识自主发布专项 `IN_PROGRESS / codex`；Task 14 已暂停 |
 | 正式技术主体 | Python 3.13 + Django 5.2 LTS 模块化单体 |
 | Wagtail 状态 | 融合方向已确认，F02～F08 已形成隔离 PoC 证据，尚未进入正式根依赖、正式 settings 或正式路由 |
 | 电脑 B 环境 | Python、正式项目依赖、WSL 2、Docker Desktop、Docker Engine 和 Docker Compose 已恢复；根目录 `.env` 存在、被 Git 忽略且未跟踪，内容与适用性未验证 |
 | 最近完成开发 | `KB-MULTI-FORMAT-IMPORT-01`，`DONE`；实现提交 `4589dbd` 已在正式分支历史中 |
-| 当前开发任务 | Task 14A：现有能力映射与知识生命周期契约；仅限文档与任务治理 |
+| 当前开发任务 | `OPSAI-TWO-PORTAL-SIMPLIFICATION-01`；允许 S01～S05，禁止真实环境操作 |
 | Task 10 功能 | PASS |
 | Task 10 安全 | PASS |
 | Task 10 视觉 | PASS |
