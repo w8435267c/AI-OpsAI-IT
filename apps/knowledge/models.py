@@ -260,6 +260,51 @@ class ReviewerSpaceScope(models.Model):
         return f"{self.reviewer} @ {self.space}"
 
 
+class KnowledgeManagerSpaceScope(models.Model):
+    """知识管理员在指定空间内执行自主发布的业务范围。"""
+
+    id = models.UUIDField(
+        _("知识管理范围 ID"), primary_key=True, default=uuid.uuid4, editable=False
+    )
+    manager = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name=_("知识管理员"),
+        on_delete=models.PROTECT,
+        related_name="knowledge_manager_space_scopes",
+        db_comment="被授予指定知识空间自主发布范围的用户。",
+    )
+    space = models.ForeignKey(
+        KnowledgeSpace,
+        verbose_name=_("知识空间"),
+        on_delete=models.PROTECT,
+        related_name="knowledge_manager_scopes",
+        db_comment="知识管理员可以自主发布的知识空间。",
+    )
+    is_active = models.BooleanField(
+        _("是否有效"), default=True, db_comment="软停用后立即拒绝自主发布。"
+    )
+    created_at = models.DateTimeField(_("创建时间"), auto_now_add=True)
+    updated_at = models.DateTimeField(_("更新时间"), auto_now=True)
+
+    class Meta:
+        db_table = "kb_knowledge_manager_space_scope"
+        db_table_comment = "知识管理员自主发布的空间范围；不表达审核员范围或内容受众。"
+        verbose_name = _("知识管理员空间范围")
+        verbose_name_plural = _("知识管理员空间范围")
+        indexes = [
+            models.Index(fields=("manager", "is_active"), name="kb_mgr_scope_mgr_active_idx"),
+            models.Index(fields=("space", "is_active"), name="kb_mgr_scope_space_active_idx"),
+        ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=("manager", "space"), name="kb_mgr_scope_manager_space_uniq"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.manager} @ {self.space}"
+
+
 class Category(models.Model):
     """知识业务分类，支持父子层级。"""
 
@@ -714,6 +759,7 @@ class ArticleVersion(models.Model):
             ("approve_articleversion", _("可批准文章版本")),
             ("reject_articleversion", _("可驳回文章版本")),
             ("publish_articleversion", _("可发布文章版本")),
+            ("self_publish_articleversion", _("可自主发布文章版本")),
         ]
         indexes = [
             models.Index(
