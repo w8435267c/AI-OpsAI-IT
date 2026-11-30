@@ -1,6 +1,6 @@
 # OpsAI AI Handoff
 
-> Task 13 已于 2026-11-29 完成正式验收证据收口并标记为 `DONE`；Task 12 的显式依赖保持且已满足。当前没有获授权的后继业务任务；本文件不构成自动 Resume、任务领取或业务执行授权。
+> Task 14 已获负责人授权启动；当前唯一执行阶段为 Task 14A「现有能力映射与知识生命周期契约」，起始 HEAD 为 `894483ab1fd60ce72e8225d08a58a54586d9a80e`。本轮只允许任务治理和规划文档变更，不构成 Task 14B 或后续业务实施授权。
 
 ## 1. 当前交接状态
 
@@ -8,15 +8,15 @@
 
 | 项目 | 当前值 |
 | --- | --- |
-| 当前已登记任务 | 无；等待项目负责人基于当前 HEAD 单独授权 |
+| 当前已登记任务 | Task 14A；Task 14 `IN_PROGRESS / codex` |
 | 最近完成任务 | Task 13；`DONE`（正式验收证据收口，2026-11-29） |
-| 后续待授权事项 | Task 14；不得自动启动 |
-| 本轮状态收口基线 | `4436547d25893a079e7192f73d5ffbe06102dd40` |
-| 远端实时状态 | GitHub 与 Gitee 的 `fusion/wagtail-poc` 均为 `4436547d25893a079e7192f73d5ffbe06102dd40`；本轮未 Push |
+| 后续待授权事项 | Task 14B；不得自动启动 |
+| 本轮开工基线 | `894483ab1fd60ce72e8225d08a58a54586d9a80e` |
+| 远端实时状态 | GitHub 与 Gitee 的 `fusion/wagtail-poc` 均为 `894483ab1fd60ce72e8225d08a58a54586d9a80e`；Task 14A 本轮不 Push |
 | 本轮验证 | 只读核验确认 `4589dbd` 为当前正式分支祖先；最终验收报告记录 Firefox、P1、历史自动化与隔离环境证据，未在本轮重跑 |
 | Task 12 | `DONE`；Django V1 范围、P1 修复、OAT-R3 与负责人最终验收均已完成 |
 | Task 13 | `DONE`；正式入口、隔离 PostgreSQL、Web E2E 与本轮增量回归证据已收口 |
-| 当前等待动作 | 等待负责人基于本次完整 HEAD 单独授权 Task 14；不得自动启动 |
+| 当前等待动作 | 完成 Task 14A 规划后，等待负责人基于当时完整 HEAD 单独授权 Task 14B；不得自动启动 |
 | 当前禁止动作 | 不自动开展 Task 12、Task 13、Task 14 或钉钉真实接入；不操作原持久数据库或真实 `.env`，不 Push、Merge 或部署 |
 | Agent 切换状态 | 未发生 |
 
@@ -52,7 +52,13 @@ Task 12 主任务的上述封板前置已全部满足；负责人于 2026-11-29 
 - 当前分支包含六个 Task 13 实现提交、13-08 修复和 PG07 归档；`TASK13-REVIEW-WEB-E2E-01` 的隔离 PostgreSQL 定向回归为 `114` 项通过，并有 1280×720 与 390×844 浏览器证据。该证据不等同真实生产或持久数据库验收。
 - 本轮在 18013 合成 SQLite 隔离快照实际执行 Django check 与增量回归，结果为 `104 passed, 134 subtests passed`；任务代码快照与当前 HEAD 的相关 Task 13 文件一致。Task 12 P1 提交仅涉及管理端保存和富文本媒体交接，不影响审核 Service、Reader、路由、模型或 PostgreSQL 并发测试。
 - Task 13-07 `6 PASS / 7 FAIL / 1 ERROR` 的 `FAILED / BLOCKED` 结论为历史事实，保持不变；13-08 修复和 `14 PASS` 后继证据不追溯改写该记录。
-- Task 13 现为 `DONE`。Task 14 仍未获授权；反馈、下架与复审留在 Task 14，Outbox Worker/通知可靠投递留在 Task 16，8J 继续 `BLOCKED`。
+- Task 13 现为 `DONE`。上述 Task 14 未获授权的描述是 Task 13 收口当时的边界；反馈、下架与复审仍留在 Task 14，Outbox Worker/通知可靠投递仍留在 Task 16，8J 继续 `BLOCKED`。
+
+### 1.1A 2026-11-29：Task 14A 开工与范围
+
+- 负责人已授权启动 Task 14；主任务为 `IN_PROGRESS / codex`，当前唯一阶段为 Task 14A，基线 `894483ab1fd60ce72e8225d08a58a54586d9a80e`。
+- 14A 只进行能力映射、生命周期契约和 14B 白名单规划。员工反馈 MVP、服务跳转、受众过滤和私有媒体保护为既有能力，不重复开发。
+- 14B 的真实缺口是紧急下架与归档事务、权限、幂等、审计/Outbox、管理端最小入口及员工/媒体隔离回归；风险自动下架策略和生命周期记录模型方案均等待负责人裁决。
 
 ### 1.2 Task 13 既有实现与验收缺口（历史记录）
 
@@ -65,7 +71,7 @@ Task 12 主任务的上述封板前置已全部满足；负责人于 2026-11-29 
 | `e422b16ba0826064a629604a217b93978101d5f7` | 原子批准发布/重新发布 | `818 passed`、`9 skipped`、`697 subtests` | 双 Reviewer、锁等待、事务隔离、独立验收 |
 | `5bf0632af3dd19163b7ac0fe0f6d126b6a19b19e` | 五类审核 Reader | `827 passed`、`9 skipped`、`712 subtests` | HTTP/UI、独立验收 |
 
-ADR-0004 只证明负责人选择 Reviewer Scope 方案 B；现有资料未发现六项实现各自完整的历史开工授权或负责人独立验收记录。六项提交按负责人决定保留，Task 13 正式状态继续为 `BACKLOG / unassigned`。
+ADR-0004 只证明负责人选择 Reviewer Scope 方案 B；本段记录的是 Task 13 收口前的历史证据边界。六项提交按负责人决定保留；后续正式验收收口已将 Task 13 更新为 `DONE`。
 
 Task 13-08 核心 Commit `1050b8fbf1fc384a79a90fcc86ae9320e5afb67e` 已从 Submit/Reject 的 Article 加锁查询移除可空 `current_published_version` 联表，只保留 `space`。提交记录 RED 2 项、GREEN 2 项，及 199 项唯一回归通过。Task 13-08-001 使用原始 PG07 副本得到 PostgreSQL 13 PASS、1 FAIL；Task 13-08-002 使用修正夹具得到 14 PASS、0 FAIL。
 

@@ -893,8 +893,8 @@ tasks:
   - id: "14"
     title: "开发反馈、下架和复审"
     priority: MUST
-    status: BACKLOG
-    owner: unassigned
+    status: IN_PROGRESS
+    owner: codex
     dependencies:
       - "13"
     objective: >
@@ -908,7 +908,9 @@ tasks:
     result:
       commits: []
       verification: []
-      notes: []
+      notes:
+        - "2026-11-29：负责人授权启动 Task 14；当前唯一执行阶段为 Task 14A（现有能力映射与知识生命周期契约）。本轮不修改业务代码、模型或迁移，不自动启动 14B。"
+        - "Task 14A 设计与实施规划见 docs/06-Process/Task14A-现有能力映射与生命周期契约.md；后续 14B 仍需基于本轮结果取得单独实施授权。"
 
   - id: "PILOT-LOCAL-LOGIN-MVP-01"
     title: "内部试点正式员工用户名密码登录 MVP"
