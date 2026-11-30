@@ -12,10 +12,21 @@ evidence_boundary:
   - "Task 13-08 核心修复 Commit 为 1050b8fbf1fc384a79a90fcc86ae9320e5afb67e；只修改 services.py 与 Submit/Reject 两个测试文件，提交内 RED 2 项、GREEN 2 项及 199 项唯一回归均有可核验记录。"
   - "Task 13-08-001 在 PostgreSQL 17.11 隔离环境执行 14 项，结果为 13 PASS、1 FAIL；Task 13-08-002 使用修正 PG07 夹具执行 14 项，结果为 14 PASS、0 FAIL。"
   - "PG07 归档前的正式仓库原始版本 SHA-256 为 08E6DAE26FFD8959592C47FB77BA5604B69A2543308F36CDB855C08D7E143E23；Task 13-08-002 已验证并最终归档的修正版本为 4C994737B880CDFE1E75391B99C601F94D702F149B4EFBBEB6AC9C500260854A，二者是不同版本。"
+
   - "Task 13-08-ARCHIVE 已由单文件 Commit a066b8e158d53770b2f9dab5e2c7e70c87817975 完成；该提交仅新增 apps/workflow/tests/test_pg_concurrency.py，归档不构成 Task 13 主任务完成或其他业务执行授权。"
   - "LOCAL-DEMO-DATA-01 已由 Commit d184033ee06630c1b1e23081c8060eb12848f4dd 完成：只新增五个授权文件；专项 10 passed，apps/tests 回归 837 passed、23 skipped、712 subtests；独立演示环境、浏览器链路及备份恢复验收通过。"
   - "LOCAL-DEMO-DATA-01 只证明隔离本地演示能力；后续审核 Web 实现也不等于 Task 13、生产环境或完整浏览器验收完成。"
   - "最近一次远端实时证据：GitHub fusion/wagtail-poc 为 5bf0632af3dd19163b7ac0fe0f6d126b6a19b19e，本地 DATA-01 基线相对其纯领先 11 个提交；Gitee 实时状态因 SSL 连接失败为 UNKNOWN。"
+
+s02_final_upgrade_evidence:
+  status: "DONE / local evidence closed"
+  implementation_commit: "ea09b48562be90286a1495ab0a9c5ae31bdffa72"
+  s01_commit: "c870d6a7845b27739e11f99486414df35f0397c2"
+  historical_validation: "SQLite check/migrate、PostgreSQL 空库迁移至 knowledge.0011、63 passed/51 subtests、Ruff 与 diff check 均为历史通过证据。"
+  upgrade_validation: "2026-11-30 在专用合成 PostgreSQL 17.11 数据库 opsai_s02_upgrade_c870 中，以 c870d6a 快照迁移至 0010、经正式 Service 创建/提交/独立审核发布后，再用 ea09b48 快照实际应用 knowledge.0011；原身份、角色、发布指针、版本、ReviewRecord、Audit 与 Outbox 保持。"
+  authorization_validation: "旧管理员与角色同步均未自动获得自主发布权限；显式直接 Permission 加启用 KnowledgeManagerSpaceScope 通过，唯一约束拒绝重复关系，停用 Scope 后立即拒绝。"
+  remote_status: "GitHub 基线已知；Gitee TLS 仍为 UNKNOWN。本专项不 Push。"
+  next_authorized_stage: "S03 自主发布 Service，须由负责人基于后续完整 HEAD 单独授权；不得自动启动。"
 
 tasks:
   - id: "KB-MULTI-FORMAT-IMPORT-01"

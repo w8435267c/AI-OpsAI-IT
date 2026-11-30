@@ -2,6 +2,14 @@
 
 > 当前唯一获授权任务：`OPSAI-TWO-PORTAL-SIMPLIFICATION-01`「OpsAI 双端化与知识自主发布改造」，状态为 `IN_PROGRESS / codex`。V1.1B 已由负责人正式批准，允许开展 S01～S05；Task 14 暂停，14A 历史成果保留，Task 14B 不得自动启动。Task 12、Task 13 均为 `DONE`。
 
+## S02 最终升级验证与收口（2026-11-30）
+
+- S01 已完成；S02 实现 Commit 为 `ea09b48562be90286a1495ab0a9c5ae31bdffa72`，其父系包含 S01 完整基线 `c870d6a7845b27739e11f99486414df35f0397c2`。
+- 历史证据保持：隔离 SQLite check/迁移、PostgreSQL 17.11 空库迁移至 `knowledge.0011`、`63 passed, 51 subtests passed`、Ruff 与 `git diff --check` 均通过。
+- 本轮在仓库外合成 PostgreSQL 数据库 `opsai_s02_upgrade_c870` 完成真实旧库升级：旧快照迁移至 0010，经正式 Service 形成发布版本、ReviewRecord、Audit 和 Outbox，再由 S02 快照实际应用 0011。迁移后原身份、角色、版本指针、审核、审计与 Outbox 不变；新 Scope 表/索引/唯一约束和 Permission 存在。
+- 原知识管理员未被自动提权；重复 `sync_system_roles` 不授予新 Permission。仅显式直接 Permission 与启用空间范围同时满足时通过，自主发布范围重复写入被数据库拒绝，停用范围后立即拒绝。
+- 当前专项仍为 `IN_PROGRESS / codex`，不是整体 DONE。唯一建议的下一阶段是 S03 自主发布 Service，必须再获负责人基于精确 HEAD 的单独授权；不得自动实施 S03、Task 14B 或 Push。
+
 ## 0. 已完成的治理与封板准备（历史记录，2026-11-28）
 
 - 负责人已采纳方案 B，见 `docs/07-ADR/0005-Task12范围裁决与Wagtail正式融合拆分.md`：Task 12 V1 封板以 ADR-0003 的 Django 业务能力为准；Wagtail 正式融合已拆分为独立 `BACKLOG / unassigned` 任务，且不阻塞 Task 13～20。

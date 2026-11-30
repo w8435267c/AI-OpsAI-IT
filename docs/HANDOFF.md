@@ -2,6 +2,13 @@
 
 > 当前唯一获授权任务为 `OPSAI-TWO-PORTAL-SIMPLIFICATION-01`「OpsAI 双端化与知识自主发布改造」。V1.1B 六项决策已批准，允许 S01～S05；Task 14 暂停，Task 14A 历史成果保留，Task 14B 不得自动启动。
 
+## 2026-11-30：S02 最终升级验证与交接边界
+
+- 当前 HEAD 的 S02 实现 Commit：`ea09b48562be90286a1495ab0a9c5ae31bdffa72`；S01 完整基线：`c870d6a7845b27739e11f99486414df35f0397c2`。S01 为 S02 的祖先，S02 Commit 仅含模型、0011 迁移、授权 Service 与专项测试四个文件。
+- 仓库外专用快照和 Docker PostgreSQL 17.11 合成实例完成旧库升级。旧快照真实迁移至 knowledge.0010，通过正式 Service 建立合成发布链后，S02 快照实际应用 knowledge.0011；未连接真实数据库、未读取 `.env`、未操作其他 Worktree。
+- 升级保持用户/Group/旧直接权限/ReviewerScope/Article 指针/版本/ReviewRecord/Audit/Outbox；新 Scope 表含两个业务索引及 manager+space 唯一约束，新 Permission 已生成而未自动赋予任何 Group 或旧用户。
+- 当前证据允许将 S02 记为完成；整个双端化专项保持 `IN_PROGRESS`。下一 Agent 不得直接实施 S03；如获授权，S03 应复用现有审核发布事务并在自主发布操作中保留独立、可审计的事实，不得伪造审核记录。Gitee TLS 为 `UNKNOWN`，不 Push。
+
 ## 1. 当前交接状态
 
 当前没有真实的 Agent 切换事件。本轮完成 Task 13 正式验收证据收口；未修改数据库、容器、真实 `.env` 或其他工作区。多格式导入最终验收报告位于 `docs/KB-MULTI-FORMAT-IMPORT-01_最终验收报告.md`；实现提交为 `4589dbd71885b27309e9be9ec51000d5981135a2`。Task 13 六个既有实现提交和历史失败/修复证据均保留，主任务已完成。

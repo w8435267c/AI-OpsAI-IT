@@ -28,6 +28,13 @@
 | Task 13 代码现状 | 六个既有提交及 13-08 修复保留；四项原始验收标准均有可追溯证据，Task 13 已为 DONE；历史 13-07 FAILED/BLOCKED 不被改写 |
 | 当前交接状态 | 无真实 Agent 切换；多格式导入、Task 12 与 Task 13 已收口；Task 14A 正在执行 |
 
+### 2026-11-30：V1.1B S02 权限与升级验收收口
+
+- `OPSAI-TWO-PORTAL-SIMPLIFICATION-01` 继续为 `IN_PROGRESS / codex`；S01 已完成，S02 已完成本地实现与隔离验收，代码 Commit 为 `ea09b48562be90286a1495ab0a9c5ae31bdffa72`。
+- 新增 `KnowledgeManagerSpaceScope` 与 `knowledge.self_publish_articleversion` 不改变原系统角色默认 Permission。旧版合成 PostgreSQL 数据库从真实 `c870d6a`/0010 经 `ea09b48` 实际迁移至 0011，存量用户、Group、直接权限、ReviewerScope、发布文章/指针/版本、ReviewRecord、Audit 和 Outbox 均保持。
+- 迁移后实测：旧管理员拒绝；显式直接 Permission + 活跃空间范围允许；组合唯一约束拒绝重复；停用范围即时拒绝。真实账号、真实 `.env`、持久 PostgreSQL 均未读取或操作。
+- S03 仅为待单独授权的设计建议：复用既有发布事务与草稿/CAS/媒体前置，新增明确的自主发布操作事实；不得伪造 ReviewRecord 或改变 `kb_ver_submitted_ck`、独立审核自审限制。Gitee TLS 状态为 `UNKNOWN`，本轮未 Push。
+
 本快照的总体结论是：Task 10、Task 11、`KB-MULTI-FORMAT-IMPORT-01`、Task 12 与 Task 13 均有已提交实现及可追溯验收证据。Task 12 以 ADR-0003 的 Django V1 业务能力为封板范围，负责人于 2026-11-29 最终验收 PASS；P1 修复提交为 `230e57cb14ba3e981d13617c1260e8945b32e390`，OAT-R3 三项补测实际通过。Task 13 的四项原始验收标准已由正式入口、隔离 PostgreSQL、Web E2E、13-08 后继修复和本轮增量回归共同支持，主任务现为 `DONE`；Task 13-07 历史 FAILED/BLOCKED 保留。Wagtail 正式融合仍按 ADR-0005 独立 BACKLOG，不表示已正式接入；Task 14 已获授权进入 Task 14A 规划阶段。正式内容权威保持 `Article + ArticleVersion`，8J 仍为 `BLOCKED / unassigned`。
 
 ## 2. 状态证据规则
