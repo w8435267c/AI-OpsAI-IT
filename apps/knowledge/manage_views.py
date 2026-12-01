@@ -4,6 +4,7 @@ import json
 from uuid import uuid4
 
 from django.conf import settings
+from django.contrib import messages
 from django.core.paginator import Paginator
 from django.http import FileResponse, HttpRequest, HttpResponse, HttpResponseNotFound, JsonResponse
 from django.shortcuts import render
@@ -42,6 +43,10 @@ from apps.knowledge.media_services import (
     upload_draft_media,
 )
 from apps.knowledge.models import Article, ArticleVersionImportSource, Category, MediaScanStatus
+from apps.knowledge.self_publish_authorization import (
+    SelfPublishAuthorizationError,
+    require_self_publish_authorization,
+)
 from apps.knowledge.services import (
     ARTICLE_CREATE_INVALID_INPUT,
     ARTICLE_CREATE_PERMISSION_DENIED,
@@ -72,6 +77,19 @@ from apps.knowledge.version_readers import (
     get_article_version_history_detail,
 )
 from apps.workflow.readers import WorkflowReaderError, get_rejection_context
+from apps.workflow.services import (
+    IDEMPOTENCY_CONFLICT,
+    IDEMPOTENCY_IN_PROGRESS,
+    INVALID_INPUT,
+    PUBLISH_MEDIA_NOT_READY,
+    PUBLISH_STATE_INCONSISTENT,
+    SELF_PUBLISH_DRAFT_CONFLICT,
+    SELF_PUBLISH_FORBIDDEN,
+    VERSION_NOT_FOUND_OR_INACCESSIBLE,
+    WORKFLOW_UNAVAILABLE,
+    SelfPublishArticleVersionError,
+    self_publish_article_version,
+)
 
 MANAGE_ARTICLE_PAGE_SIZE = 20
 MANAGE_ARTICLE_HISTORY_PAGE_SIZE = 20
@@ -105,6 +123,7 @@ _RESTORE_NOT_FOUND_CODES = {
     RESTORE_SOURCE_INVALID,
     RESTORE_SOURCE_WRONG_ARTICLE,
 }
+_SELF_PUBLISH_FIELDS = frozenset({"draft_id", "expected_lock_version", "idempotency_key"})
 
 
 def _draft_write_error(*, code: str, message: str, status: int) -> JsonResponse:
@@ -892,6 +911,100 @@ def manage_article_preview(request: HttpRequest, kb_no: str) -> HttpResponse:
     )
 
 
+def _self_publish_error_response(error: SelfPublishArticleVersionError) -> HttpResponse:
+    """Map the S03 stable Service errors without exposing a different draft or scope."""
+
+    if error.code == VERSION_NOT_FOUND_OR_INACCESSIBLE:
+        return HttpResponseNotFound("文章草稿不存在或不可访问。")
+    if error.code == SELF_PUBLISH_FORBIDDEN:
+        return HttpResponse("没有自主发布知识的权限。", status=403)
+    if error.code == INVALID_INPUT:
+        return HttpResponse(error.public_message, status=400)
+    if error.code in {
+        SELF_PUBLISH_DRAFT_CONFLICT,
+        IDEMPOTENCY_CONFLICT,
+        IDEMPOTENCY_IN_PROGRESS,
+        PUBLISH_STATE_INCONSISTENT,
+        PUBLISH_MEDIA_NOT_READY,
+    }:
+        return HttpResponse(error.public_message, status=409)
+    if error.code == WORKFLOW_UNAVAILABLE:
+        return HttpResponse(error.public_message, status=503)
+    return HttpResponse("自主发布暂时不可用，请稍后重试。", status=503)
+
+
+def _get_self_publish_confirmation_context(*, actor, kb_no: str):
+    """Resolve only the current working draft and the live S02 authorization state."""
+
+    detail = get_manage_working_article_detail(actor=actor, kb_no=kb_no)
+    try:
+        require_self_publish_authorization(actor=actor, space_id=detail.space_id)
+    except SelfPublishAuthorizationError as exc:
+        raise ManageWorkingArticleReadError(
+            "SELF_PUBLISH_FORBIDDEN", "没有自主发布知识的权限。"
+        ) from exc
+    article = Article.objects.select_related("current_published_version").get(kb_no=kb_no)
+    published = article.current_published_version
+    return detail, article, published
+
+
+@manage_get_post_page
+def manage_article_self_publish(request: HttpRequest, kb_no: str) -> HttpResponse:
+    """Show a confirmation page then delegate the exact draft to the S03 Service."""
+
+    try:
+        detail, article, published = _get_self_publish_confirmation_context(
+            actor=request.user, kb_no=kb_no
+        )
+    except ManageWorkingArticleReadError as error:
+        if error.code == MANAGE_WORKING_ARTICLE_NOT_FOUND_OR_INACCESSIBLE:
+            return HttpResponseNotFound("文章草稿不存在或不可访问。")
+        return HttpResponse(error.public_message, status=403)
+
+    if request.method == "POST":
+        unknown = set(request.POST) - _SELF_PUBLISH_FIELDS - {"csrfmiddlewaretoken"}
+        if unknown or any(not request.POST.get(name) for name in _SELF_PUBLISH_FIELDS):
+            return HttpResponse("自主发布请求无效。", status=400)
+        if request.POST["draft_id"] != str(detail.draft_id):
+            return HttpResponse("草稿已更新，请返回编辑页刷新后重新确认。", status=409)
+        try:
+            expected_lock_version = int(request.POST["expected_lock_version"])
+        except (TypeError, ValueError):
+            return HttpResponse("草稿锁版本无效。", status=400)
+        if expected_lock_version != detail.lock_version:
+            return HttpResponse("草稿已更新，请返回编辑页刷新后重新确认。", status=409)
+        try:
+            result = self_publish_article_version(
+                actor=request.user,
+                version_id=detail.draft_id,
+                expected_lock_version=expected_lock_version,
+                idempotency_key=request.POST["idempotency_key"],
+            )
+        except SelfPublishArticleVersionError as error:
+            return _self_publish_error_response(error)
+        published_version = Article.objects.get(pk=result.article_id).current_published_version
+        successor = Article.objects.get(pk=result.article_id).latest_working_version
+        messages.success(
+            request,
+            f"已自主发布 v{published_version.version_no}；员工将按正式受众规则读取。"
+            f"已创建 v{successor.version_no} 草稿，可继续编辑。",
+        )
+        response = HttpResponse(status=303)
+        response["Location"] = reverse("knowledge_manage:edit", args=[result.kb_no])
+        return response
+
+    return render(
+        request,
+        "knowledge/manage/self_publish_confirm.html",
+        {
+            "detail": detail,
+            "article": article,
+            "published": published,
+            "idempotency_key": str(uuid4()),
+        },
+    )
+
+
 @manage_get_page
 def manage_article_media_content(request: HttpRequest, kb_no: str, media_id) -> HttpResponse:
     """Serve clean current-draft media only through the existing management permission path."""
@@ -950,6 +1063,11 @@ def manage_article_edit(request: HttpRequest, kb_no: str) -> HttpResponse:
     except WorkflowReaderError:
         rejection_context = None
     media_links = list(get_draft_media(actor=request.user, kb_no=kb_no))
+    try:
+        require_self_publish_authorization(actor=request.user, space_id=detail.space_id)
+        can_self_publish = True
+    except SelfPublishAuthorizationError:
+        can_self_publish = False
     return render(
         request,
         "knowledge/manage/edit.html",
@@ -965,6 +1083,7 @@ def manage_article_edit(request: HttpRequest, kb_no: str) -> HttpResponse:
             "media_image_max_bytes": settings.KNOWLEDGE_MEDIA_MAX_IMAGE_BYTES,
             "import_warnings": import_warnings,
             "rejection_context": rejection_context,
+            "can_self_publish": can_self_publish,
         },
     )
 

@@ -1,0 +1,36 @@
+{% extends "knowledge/manage/base.html" %}
+
+{% block title %}确认发布 | {{ detail.title }}{% endblock %}
+
+{% block manage_content %}
+  <nav class="detail-navigation" aria-label="确认发布导航">
+    <a class="back-link" href="{% url 'knowledge_manage:edit' detail.kb_no %}">← 返回编辑</a>
+    <a href="{% url 'knowledge_manage:preview' detail.kb_no %}">预览草稿</a>
+  </nav>
+  <article class="article-detail self-publish-confirmation">
+    <header class="article-header">
+      <p class="eyebrow">CONTROLLED SELF PUBLISH</p>
+      <p class="kb-number">{{ detail.kb_no }}</p>
+      <h1>确认自主发布</h1>
+      <p class="article-summary">确认后将发布当前已保存草稿，并创建新的工作草稿继续编辑。</p>
+    </header>
+    <dl class="article-metadata">
+      <div><dt>草稿标题</dt><dd>{{ detail.title }}</dd></div>
+      <div><dt>待发布版本</dt><dd>v{{ detail.version_no }} · {{ detail.status_label }}</dd></div>
+      <div><dt>当前正式版本</dt><dd>{% if published %}v{{ published.version_no }} · {{ published.title }}{% else %}尚未发布{% endif %}</dd></div>
+      <div><dt>知识空间</dt><dd>{{ detail.space_name }}</dd></div>
+      <div><dt>员工可读范围</dt><dd>{{ article.get_audience_policy_display }}；仅符合现有受众规则的员工可在发布后读取。</dd></div>
+    </dl>
+    <section class="article-section" aria-labelledby="publish-note-title">
+      <h2 id="publish-note-title">发布前确认</h2>
+      <p>本操作不会伪造或修改审核记录；待审核版本仍须走独立审核流程。若草稿、权限、空间状态或媒体扫描状态在确认前变化，系统会拒绝本次发布。</p>
+      <form method="post" action="{% url 'knowledge_manage:self_publish' detail.kb_no %}">
+        {% csrf_token %}
+        <input type="hidden" name="draft_id" value="{{ detail.draft_id }}">
+        <input type="hidden" name="expected_lock_version" value="{{ detail.lock_version }}">
+        <input type="hidden" name="idempotency_key" value="{{ idempotency_key }}">
+        <button type="submit">确认发布 v{{ detail.version_no }}</button>
+      </form>
+    </section>
+  </article>
+{% endblock %}

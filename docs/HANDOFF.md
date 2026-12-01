@@ -2,6 +2,14 @@
 
 > 当前唯一获授权任务为 `OPSAI-TWO-PORTAL-SIMPLIFICATION-01`「OpsAI 双端化与知识自主发布改造」。V1.1B 六项决策已批准，允许 S01～S05；Task 14 暂停，Task 14A 历史成果保留，Task 14B 不得自动启动。
 
+## 2026-12-01：S04 管理端入口整合与隔离验收
+
+- 开工基线：`fusion/wagtail-poc` / `8bf44439fecaefc3f90b617fd48108f8b6885cea`。S04 只新增管理端自主发布确认页面与专项测试，并调整用户端导航文案；没有模型、迁移或 Service 实现变更。
+- 发布 POST 严格白名单化，只接受当前 `draft_id`、CAS 锁版本与幂等键；会重新验证直接 Permission 和活动 `KnowledgeManagerSpaceScope`，随后仅委托 S03 的 `self_publish_article_version()`。不直接写 Article/Version，不伪造 ReviewRecord，也不改变审核入口。
+- 隔离快照：`D:\Desktop\OpsAI\isolated-test-environments\two-portal-s04-01\source`；无 `.env`，本轮同步七个明确文件的 SHA-256 均与正式工作区相同。独立 SQLite、私有媒体、ClamAV 3316 与 PostgreSQL 15442 只保存合成数据；不要清理、覆盖或复用 S02/S03 资源。
+- 实测：SQLite 全 apps `980 passed, 26 skipped, 740 subtests passed`；定向回归 `140 passed, 3 skipped, 258 subtests passed`；PostgreSQL 空库迁移及并发/审核/页面专项 `23 passed, 3 subtests passed`。Django check、迁移一致性、Ruff、格式和 JS 检查均通过。
+- 浏览器：1280×720 与 390×844 完成管理员用户端入口、新建、媒体扫描、自动保存、确认发布和后继草稿；普通员工可见正式 v1 且没有管理入口，直访管理端 403；手机无横向溢出。本轮仅形成 S04 独立本地 Commit；之后仅可等待负责人单独授权 S05，不得启动 Task 14B 或 Push。
+
 ## 2026-12-01：S03 最终升级验收与本地提交
 
 - 起始基线：`fusion/wagtail-poc` / `8f10eb5676df8cc0214362de4261de6c46718527`。S03 仅在当前工作区未提交补丁中实现，未覆盖 S02 成果。

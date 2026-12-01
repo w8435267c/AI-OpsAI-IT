@@ -16,10 +16,10 @@
         <a href="{% url 'knowledge:home' %}">首页</a>
         {% if request.user.is_authenticated %}
           {% if can_access_knowledge_management %}
-            <a href="{% url 'knowledge_manage:list' %}">知识管理</a>
+            <a href="{% url 'knowledge_manage:list' %}">进入管理端</a>
           {% endif %}
           {% if can_access_review_queue %}
-            <a href="{% url 'workflow:queue' %}">待审核知识</a>
+            <a href="{% url 'workflow:queue' %}">审核（兼容）</a>
           {% endif %}
           <form method="post" action="{% url 'employee-logout' %}">
             {% csrf_token %}

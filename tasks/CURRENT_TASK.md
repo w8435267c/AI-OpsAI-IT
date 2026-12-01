@@ -2,6 +2,13 @@
 
 > 当前唯一获授权任务：`OPSAI-TWO-PORTAL-SIMPLIFICATION-01`「OpsAI 双端化与知识自主发布改造」，状态为 `IN_PROGRESS / codex`。V1.1B 已由负责人正式批准，允许开展 S01～S05；Task 14 暂停，14A 历史成果保留，Task 14B 不得自动启动。Task 12、Task 13 均为 `DONE`。
 
+## S04 管理端入口整合（2026-12-01）
+
+- S04 已完成：普通员工首页只在有既有管理权限时显示“进入管理端”；知识管理员在既有编辑器中可先保存、再查看实际草稿/正式版本/受众提示并确认自主发布。确认 POST 只委托 S03 Service，保留审核链、ReviewRecord 与所有旧路由。
+- 新的确认页强制当前 `draft_id`、CAS 锁版本及幂等键，发布前重新校验 S02 的直接 Permission、知识管理员角色、活动空间和 S03 的媒体/状态前置；权限撤销、旧草稿、错误范围、未通过扫描媒体与重复请求均由 HTTP/Service 安全拒绝。
+- 隔离 SQLite 全 apps 为 `980 passed, 26 skipped, 740 subtests passed`；PostgreSQL 独立空库迁移和 S03 并发/审核/页面专项为 `23 passed, 3 subtests passed`。1280×720 和 390×844 浏览器均完成创建、上传扫描、保存、确认发布、员工可读与无权管理入口拒绝；手机无横向溢出。
+- S04 本轮仅形成独立本地 Commit；主专项仍为 `IN_PROGRESS / codex`。唯一后续建议为 S05，必须另获负责人基于 S04 完整 Commit 的单独授权；不得自动启动 S05、Task 14B 或 Push。
+
 ## S03 受控自主发布 Service 收口（2026-12-01）
 
 - S03 已完成：`SelfPublishRecord`、自主发布 Service、幂等/审计/Outbox 事实与受影响回归均已验证；独立审核的 `ReviewRecord` 路径及历史记录保持不变。

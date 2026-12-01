@@ -12,6 +12,7 @@
   const manualSaveButton = editor.querySelector("#manual-save-button");
   const previewButton = editor.querySelector("#preview-draft-button");
   const submitReviewLink = editor.querySelector("#submit-review-link");
+  const selfPublishLink = editor.querySelector("#self-publish-link");
   const versionLabel = document.querySelector("#working-version-label");
   const lockLabel = document.querySelector("#working-lock-label");
   const restoredFromRow = document.querySelector("#restored-from-row");
@@ -78,6 +79,7 @@
   let manualInFlight = false;
   let previewPending = false;
   let submitPending = false;
+  let selfPublishPending = false;
 
   function setStatus(message, state) {
     status.textContent = message;
@@ -285,6 +287,8 @@
         continuePreviewAfterAutosave(autosaveSucceeded);
       } else if (submitPending) {
         continueSubmissionAfterAutosave(autosaveSucceeded);
+      } else if (selfPublishPending) {
+        continueSelfPublishAfterAutosave(autosaveSucceeded);
       } else if (scheduleNext && dirty && !blocked) {
         scheduleAutosave();
       }
@@ -323,6 +327,22 @@
     }
     submitPending = false;
     window.location.assign(submitReviewLink.href);
+  }
+
+  function continueSelfPublishAfterAutosave(autosaveSucceeded) {
+    if (!selfPublishPending || blocked || !selfPublishLink) {
+      return;
+    }
+    if (!autosaveSucceeded) {
+      selfPublishPending = false;
+      return;
+    }
+    if (dirty) {
+      attemptAutosave();
+      return;
+    }
+    selfPublishPending = false;
+    window.location.assign(selfPublishLink.href);
   }
 
   function isPlainObject(value) {
@@ -554,6 +574,23 @@
     attemptAutosave();
   }
 
+  function requestSelfPublish(event) {
+    if (!dirty && !inFlight) {
+      return;
+    }
+    event.preventDefault();
+    if (blocked || selfPublishPending || submitPending || manualPending || manualInFlight || previewPending) {
+      return;
+    }
+    selfPublishPending = true;
+    clearDebounce();
+    if (inFlight) {
+      setStatus("正在等待当前自动保存完成…", "saving");
+      return;
+    }
+    attemptAutosave();
+  }
+
   function markDirty() {
     if (blocked) {
       return;
@@ -751,4 +788,5 @@
   manualSaveButton.addEventListener("click", requestManualSave);
   previewButton.addEventListener("click", requestPreview);
   submitReviewLink.addEventListener("click", requestSubmission);
+  selfPublishLink?.addEventListener("click", requestSelfPublish);
 })();

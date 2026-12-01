@@ -6,10 +6,10 @@
 
 | 项目 | 当前状态 |
 | --- | --- |
-| 快照日期 | 2026-11-30 |
+| 快照日期 | 2026-12-01 |
 | 当前工作区 | `D:\Desktop\OpsAI\AI-OpsAI-IT-fusion-integration-01` |
 | 当前分支 | `fusion/wagtail-poc` |
-| 本轮开工基线 HEAD | `894483ab1fd60ce72e8225d08a58a54586d9a80e` |
+| 本轮开工基线 HEAD | `8bf44439fecaefc3f90b617fd48108f8b6885cea`（S04） |
 | 远端实时核验 | GitHub 与 Gitee 的 `fusion/wagtail-poc` 均为 `894483ab1fd60ce72e8225d08a58a54586d9a80e`；Task 14A 开工前本地工作区干净，本轮不 Push |
 | 当前阶段 | V1.1B 双端化与知识自主发布专项 `IN_PROGRESS / codex`；Task 14 已暂停 |
 | 正式技术主体 | Python 3.13 + Django 5.2 LTS 模块化单体 |
@@ -26,7 +26,17 @@
 | Task 12E 真实浏览器验收 | `PASS_WITH_VISUAL_FINDINGS`；P0/P1/P2 均为 0，P3 为 2 |
 | 当前业务主线 | 本地演示数据、Service 闭环和审核 Web 已实现；Task 12 与 Task 13 已按 Django V1 范围完成正式证据收口为 DONE |
 | Task 13 代码现状 | 六个既有提交及 13-08 修复保留；四项原始验收标准均有可追溯证据，Task 13 已为 DONE；历史 13-07 FAILED/BLOCKED 不被改写 |
-| 当前交接状态 | 无真实 Agent 切换；多格式导入、Task 12 与 Task 13 已收口；Task 14A 正在执行 |
+| 当前交接状态 | 无真实 Agent 切换；S04 已完成隔离验收，等待负责人基于 S04 Commit 单独授权 S05 |
+
+### 2026-12-01：V1.1B S04 管理端入口整合验收收口
+
+- S04 以 `8bf44439fecaefc3f90b617fd48108f8b6885cea` 为唯一开工基线；本轮只修改管理端路由/视图、编辑器接线、用户端导航、确认模板及专项测试，未修改模型、迁移、S03 Service、独立审核 Service 或 Reader 可见性契约。
+- 管理员确认页只接受当前草稿的 `draft_id`、CAS `expected_lock_version` 与幂等键，并重新执行 S02 直接权限与活动空间范围校验；POST 仅调用 `self_publish_article_version()`。编辑器有未保存修改时先走既有自动保存，再进入确认页；状态、媒体、权限或草稿变化会由 HTTP 边界或 S03 Service 拒绝。
+- 独立审核入口、审核队列、提交/批准/驳回与 `ReviewRecord` 保留不变。合成浏览器发布后，正式 v1 有一条 `SelfPublishRecord`、一条 Outbox、零条伪造 `ReviewRecord`，并创建 v2 工作草稿；上传并扫描通过的合成 PNG 已映射到正式版本。
+- 隔离快照为 `D:\Desktop\OpsAI\isolated-test-environments\two-portal-s04-01\source`，由 `git archive` 的 S03 收口 HEAD 加本轮七个显式文件构成；这些文件 SHA-256 与正式工作区一致，快照无 `.env`。独立 SQLite/私有媒体、专用 ClamAV `opsai-two-portal-s04-01-clamav`（127.0.0.1:3316）和专用 PostgreSQL `opsai-two-portal-s04-01-postgres`（127.0.0.1:15442）均只含合成数据，未操作 S02/S03 资源、真实账号、真实媒体或持久库。
+- 实际验证：隔离 SQLite 全 `pytest apps -q` 为 `980 passed, 26 skipped, 740 subtests passed`；S04/管理/审核/媒体定向回归为 `140 passed, 3 skipped, 258 subtests passed`；独立 PostgreSQL 空库迁移、check、迁移一致性及 S03 并发/审核/页面专项为 `23 passed, 3 subtests passed`。Ruff 静态/格式及 `node --check static/js/knowledge_editor.js` 通过。
+- 真实浏览器：桌面和 `390×844` 均完成合成管理员登录→用户端进入管理端→新建草稿→上传并经专用 ClamAV 扫描→自动保存→确认自主发布→v2 后继编辑；手机 `scrollWidth=clientWidth=375`，无横向溢出。合成普通员工只见已发布知识，首页不出现管理入口，直访 `/manage/knowledge/` 为 403。
+- 当前结论：S04 验收通过，本轮变更仅形成独立本地提交；主专项仍为 `IN_PROGRESS`。S05 必须获得负责人基于 S04 完整 Commit 的单独授权；Task 14 继续暂停，8J 继续 BLOCKED，Gitee TLS 继续 UNKNOWN，未 Push。
 
 ### 2026-12-01：V1.1B S03 自主发布 Service 验收收口
 

@@ -18,6 +18,7 @@ from apps.knowledge.manage_views import (
     manage_article_media_upload,
     manage_article_preview,
     manage_article_restore,
+    manage_article_self_publish,
 )
 
 app_name = "knowledge_manage"
@@ -36,6 +37,7 @@ urlpatterns = [
         name="media_remove",
     ),
     path("<str:kb_no>/preview/", manage_article_preview, name="preview"),
+    path("<str:kb_no>/publish/", manage_article_self_publish, name="self_publish"),
     path("<str:kb_no>/history/", manage_article_history, name="history"),
     path(
         "<str:kb_no>/history/<uuid:version_id>/",

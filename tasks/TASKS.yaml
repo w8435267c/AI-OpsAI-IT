@@ -946,6 +946,7 @@ tasks:
       verification: []
       notes:
         - "2026-11-30：负责人正式批准 V1.1B 六项双端化决策；Task 14 暂停并依赖本专项。"
+        - "2026-12-01：S04 管理端入口整合已在独立合成 SQLite/PostgreSQL、私有媒体和专用 ClamAV 环境完成。确认页面只接线 S03 Service；审核链与 ReviewRecord 不变。隔离全 apps 为 980 passed、26 skipped、740 subtests，PostgreSQL 定向为 23 passed、3 subtests；桌面和 390×844 浏览器通过。本轮提交仅限本地；S05 须单独授权。"
 
   - id: "PILOT-LOCAL-LOGIN-MVP-01"
     title: "内部试点正式员工用户名密码登录 MVP"
