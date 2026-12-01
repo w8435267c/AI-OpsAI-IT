@@ -180,6 +180,13 @@ class ApproveAndPublishArticleVersionServiceTests(TestCase):
                 submitted_at=timezone.now() - timedelta(days=3),
                 published_at=timezone.now() - timedelta(days=2),
             )
+            ReviewRecord.objects.create(
+                article_version=old_published,
+                review_type=ReviewType.CONTENT_REVIEW,
+                reviewer=self.reviewer,
+                decision=ReviewDecision.APPROVED,
+                comment="旧独立审核发布证据",
+            )
         version_no = target_version_no or (2 if published else 1)
         submitted = target_status not in (VersionStatus.DRAFT, VersionStatus.SAVED)
         target = ArticleVersion.objects.create(

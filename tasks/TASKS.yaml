@@ -1,9 +1,10 @@
 project: AI-OpsAI-IT-wagtail-poc
 branch: fusion/wagtail-poc
 version: 1
-updated_at: "2026-11-29"
+updated_at: "2026-12-01"
 
 evidence_boundary:
+  - "2026-12-01：OPSAI-TWO-PORTAL-SIMPLIFICATION-01 的 S03 已在独立合成 SQLite/PostgreSQL、独立私有媒体与专用 ClamAV 中完成自主发布 Service、空库迁移及含 S02 历史业务数据升级验证；未读取 .env、未连接真实持久数据库、未 Push。S03 仅完成本专项，不代表双端化主任务已完成。"
   - "正式 Django 工程当前已有 Task 12E 累计自动化证据：717 passed、9 skipped、571 subtests、0 failed；Django system check、迁移一致性检查、Ruff、Format、git diff --check 与 node --check 通过。9 个 skipped 项为 SQLite test settings 下的 PostgreSQL 专项。"
   - "Wagtail F02～F08 仍位于 experiments/wagtail_*，属于 SQLite 内存库隔离 PoC，不是正式上线能力。"
   - "正式根 pyproject.toml 尚未包含 Wagtail；不得为运行 PoC 而擅自修改正式依赖。"

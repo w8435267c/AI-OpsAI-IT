@@ -27,6 +27,7 @@ from apps.audit.models import AuditEvent, AuditEventType
 from apps.knowledge.content import remap_richtext_media_links, richtext_media_link_ids
 from apps.knowledge.models import (
     Article,
+    ArticleStatus,
     ArticleVersion,
     Category,
     ReviewDecision,
@@ -35,10 +36,15 @@ from apps.knowledge.models import (
     ReviewType,
     VersionStatus,
 )
+from apps.knowledge.self_publish_authorization import (
+    SelfPublishAuthorizationError,
+    require_self_publish_authorization,
+)
 
 from .models import (
     IdempotencyOperation,
     IdempotencyStatus,
+    SelfPublishRecord,
     WorkflowEventType,
     WorkflowIdempotencyRecord,
     WorkflowOutboxEvent,
@@ -63,6 +69,9 @@ APPROVE_PUBLISH_FORBIDDEN = "APPROVE_PUBLISH_FORBIDDEN"
 PUBLISH_STATE_INCONSISTENT = "PUBLISH_STATE_INCONSISTENT"
 REVIEW_APPROVED_PUBLISHED = "REVIEW_APPROVED_PUBLISHED"
 PUBLISH_MEDIA_NOT_READY = "PUBLISH_MEDIA_NOT_READY"
+SELF_PUBLISH_FORBIDDEN = "SELF_PUBLISH_FORBIDDEN"
+SELF_PUBLISH_DRAFT_CONFLICT = "SELF_PUBLISH_DRAFT_CONFLICT"
+SELF_PUBLISHED = "SELF_PUBLISHED"
 
 _KB_NO_PATTERN = re.compile(r"^KB-[0-9]{6}$")
 _EDITOR_ROLE_NAME = SYSTEM_ROLE_BY_CODE[ROLE_EDITOR].name
@@ -1685,4 +1694,228 @@ def approve_and_publish_article_version(
         raise ApprovePublishArticleVersionError(
             WORKFLOW_UNAVAILABLE,
             "审核发布暂时不可用，请稍后重试。",
+        ) from exc
+
+
+class SelfPublishArticleVersionError(Exception):
+    """自主发布失败的稳定业务异常。"""
+
+    def __init__(self, code: str, message: str):
+        self.code = code
+        self.public_message = message
+        super().__init__(message)
+
+
+@dataclass(frozen=True)
+class SelfPublishResult:
+    kb_no: str
+    article_id: UUID
+    published_version_id: UUID
+    successor_draft_id: UUID
+    self_publish_record_id: UUID
+    published_at: datetime
+
+    def to_payload(self) -> dict[str, object]:
+        return {
+            "kb_no": self.kb_no,
+            "article_id": str(self.article_id),
+            "published_version_id": str(self.published_version_id),
+            "successor_draft_id": str(self.successor_draft_id),
+            "self_publish_record_id": str(self.self_publish_record_id),
+            "published_at": self.published_at.isoformat(),
+        }
+
+    @classmethod
+    def from_payload(cls, payload: dict[str, object]) -> SelfPublishResult:
+        try:
+            return cls(
+                kb_no=str(payload["kb_no"]),
+                article_id=UUID(str(payload["article_id"])),
+                published_version_id=UUID(str(payload["published_version_id"])),
+                successor_draft_id=UUID(str(payload["successor_draft_id"])),
+                self_publish_record_id=UUID(str(payload["self_publish_record_id"])),
+                published_at=datetime.fromisoformat(str(payload["published_at"])),
+            )
+        except (KeyError, TypeError, ValueError) as exc:
+            raise SelfPublishArticleVersionError(
+                WORKFLOW_UNAVAILABLE, "自主发布结果暂时不可用，请稍后重试。"
+            ) from exc
+
+
+def _self_publish_fingerprint(*, version_id: UUID, expected_lock_version: int) -> str:
+    canonical = json.dumps(
+        {"expected_lock_version": expected_lock_version, "version_id": str(version_id)},
+        separators=(",", ":"),
+        sort_keys=True,
+    ).encode("utf-8")
+    return hashlib.sha256(canonical).hexdigest()
+
+
+def self_publish_article_version(*, actor, version_id, expected_lock_version, idempotency_key):
+    """由完整显式授权的知识管理员发布当前草稿，不生成 ReviewRecord。"""
+    try:
+        normalized_version_id = ArticleVersion._meta.pk.to_python(version_id)
+    except (TypeError, ValueError, ValidationError) as exc:
+        raise SelfPublishArticleVersionError(INVALID_INPUT, "文章版本标识格式无效。") from exc
+    if not isinstance(expected_lock_version, int) or isinstance(expected_lock_version, bool):
+        raise SelfPublishArticleVersionError(INVALID_INPUT, "草稿版本标识无效。")
+    _validate_idempotency_key(
+        key=idempotency_key,
+        raise_invalid=lambda message: (_ for _ in ()).throw(
+            SelfPublishArticleVersionError(INVALID_INPUT, message)
+        ),
+    )
+    fingerprint = _self_publish_fingerprint(
+        version_id=normalized_version_id, expected_lock_version=expected_lock_version
+    )
+    try:
+        with transaction.atomic():
+            target_hint = (
+                ArticleVersion.objects.select_related("article__space")
+                .filter(pk=normalized_version_id)
+                .first()
+            )
+            if target_hint is None:
+                raise SelfPublishArticleVersionError(
+                    VERSION_NOT_FOUND_OR_INACCESSIBLE, "文章版本不存在或不可访问。"
+                )
+            try:
+                article = (
+                    Article.objects.select_for_update()
+                    .select_related("space")
+                    .get(pk=target_hint.article_id)
+                )
+            except Article.DoesNotExist as exc:
+                raise SelfPublishArticleVersionError(
+                    VERSION_NOT_FOUND_OR_INACCESSIBLE, "文章版本不存在或不可访问。"
+                ) from exc
+            try:
+                current_actor = require_self_publish_authorization(
+                    actor=actor, space_id=article.space_id
+                )
+            except SelfPublishAuthorizationError as exc:
+                raise SelfPublishArticleVersionError(
+                    SELF_PUBLISH_FORBIDDEN, "没有自主发布知识的权限。"
+                ) from exc
+            idempotency, created = _prepare_idempotency(
+                actor=current_actor,
+                operation=IdempotencyOperation.SELF_PUBLISH,
+                key=idempotency_key,
+                fingerprint=fingerprint,
+                error_type=SelfPublishArticleVersionError,
+                unavailable_message="自主发布暂时不可用，请稍后重试。",
+            )
+            if not created:
+                if idempotency.request_fingerprint != fingerprint:
+                    raise SelfPublishArticleVersionError(
+                        IDEMPOTENCY_CONFLICT, "该幂等键已用于不同的自主发布请求。"
+                    )
+                if idempotency.status == IdempotencyStatus.IN_PROGRESS:
+                    raise SelfPublishArticleVersionError(
+                        IDEMPOTENCY_IN_PROGRESS, "相同自主发布请求正在处理中。"
+                    )
+                if idempotency.result_code != SELF_PUBLISHED:
+                    raise SelfPublishArticleVersionError(
+                        WORKFLOW_UNAVAILABLE, "自主发布结果暂时不可用，请稍后重试。"
+                    )
+                return SelfPublishResult.from_payload(idempotency.result_payload)
+            target = (
+                ArticleVersion.objects.select_for_update()
+                .filter(pk=normalized_version_id, article_id=article.pk)
+                .first()
+            )
+            if target is None or target.status != VersionStatus.DRAFT:
+                raise SelfPublishArticleVersionError(
+                    SELF_PUBLISH_DRAFT_CONFLICT, "草稿已不可发布。"
+                )
+            if (
+                article.latest_working_version_id != target.pk
+                or target.lock_version != expected_lock_version
+            ):
+                raise SelfPublishArticleVersionError(
+                    SELF_PUBLISH_DRAFT_CONFLICT, "草稿已更新，请刷新后重试。"
+                )
+            if article.article_status != ArticleStatus.ACTIVE:
+                raise SelfPublishArticleVersionError(
+                    PUBLISH_STATE_INCONSISTENT, "当前文章状态不能自主发布。"
+                )
+            from apps.knowledge.media_services import (
+                KnowledgeMediaError,
+                ensure_version_media_publishable,
+            )
+
+            try:
+                ensure_version_media_publishable(version=target)
+            except KnowledgeMediaError as exc:
+                raise SelfPublishArticleVersionError(
+                    PUBLISH_MEDIA_NOT_READY, "存在未通过扫描的媒体，不能发布。"
+                ) from exc
+            previous = _lock_previous_published(article=article)
+            published_at = timezone.now()
+            if previous is not None:
+                _transition_previous_to_superseded(previous=previous)
+            # 自主确认即真实提交事实；不代表独立审核，也不写 ReviewRecord。
+            target.submitted_by = current_actor
+            target.submitted_at = published_at
+            target.status = VersionStatus.PUBLISHED
+            target.published_at = published_at
+            target.full_clean()
+            target.save(
+                update_fields=(
+                    "submitted_by",
+                    "submitted_at",
+                    "status",
+                    "published_at",
+                    "updated_at",
+                )
+            )
+            successor = _create_approved_successor_draft(article=article, target=target)
+            _switch_published_article(
+                article=article, target=target, successor=successor, actor=current_actor
+            )
+            record = SelfPublishRecord.objects.create(
+                article_version=target,
+                publisher=current_actor,
+                submitted_by=current_actor,
+                submitted_at=published_at,
+                confirmed_at=published_at,
+                idempotency_record=idempotency,
+            )
+            AuditEvent.objects.create(
+                event_type=AuditEventType.SELF_PUBLISHED,
+                actor=current_actor,
+                article=article,
+                article_version=target,
+                metadata={
+                    "kb_no": article.kb_no,
+                    "version_no": target.version_no,
+                    "self_publish_record_id": str(record.pk),
+                },
+            )
+            WorkflowOutboxEvent.objects.create(
+                event_type=WorkflowEventType.SELF_PUBLISHED,
+                dedupe_key=f"self_published:{target.pk}",
+                payload={
+                    "article_id": str(article.pk),
+                    "published_version_id": str(target.pk),
+                    "publisher_id": str(current_actor.pk),
+                    "self_publish_record_id": str(record.pk),
+                },
+            )
+            result = SelfPublishResult(
+                article.kb_no, article.pk, target.pk, successor.pk, record.pk, published_at
+            )
+            idempotency.status = IdempotencyStatus.COMPLETED
+            idempotency.result_code = SELF_PUBLISHED
+            idempotency.result_payload = result.to_payload()
+            idempotency.full_clean()
+            idempotency.save(
+                update_fields=("status", "result_code", "result_payload", "updated_at")
+            )
+            return result
+    except SelfPublishArticleVersionError:
+        raise
+    except (ValidationError, DatabaseError) as exc:
+        raise SelfPublishArticleVersionError(
+            WORKFLOW_UNAVAILABLE, "自主发布暂时不可用，请稍后重试。"
         ) from exc

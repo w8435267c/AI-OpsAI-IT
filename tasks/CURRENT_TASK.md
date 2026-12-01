@@ -2,6 +2,14 @@
 
 > 当前唯一获授权任务：`OPSAI-TWO-PORTAL-SIMPLIFICATION-01`「OpsAI 双端化与知识自主发布改造」，状态为 `IN_PROGRESS / codex`。V1.1B 已由负责人正式批准，允许开展 S01～S05；Task 14 暂停，14A 历史成果保留，Task 14B 不得自动启动。Task 12、Task 13 均为 `DONE`。
 
+## S03 受控自主发布 Service 收口（2026-12-01）
+
+- S03 已完成：`SelfPublishRecord`、自主发布 Service、幂等/审计/Outbox 事实与受影响回归均已验证；独立审核的 `ReviewRecord` 路径及历史记录保持不变。
+- 真实 S02→S03 升级演练使用隔离合成 PostgreSQL、私有媒体和专用 ClamAV：历史 Article、版本链、ReviewRecord、媒体 SHA-256/扫描状态、受众、角色、Audit 与 Outbox 保持不变；升级后再完成一次新自主发布。
+- 发现并修复已有正式版本时的发布顺序问题：先将旧正式版本转为 `SUPERSEDED`，再校验并写入新 `PUBLISHED`，避免 PostgreSQL 条件唯一约束冲突。
+- `apps/knowledge/selectors.py` 与开工 HEAD 一致。此前临时增加的“读取时必须查询发布证据”条件会拒绝合法历史正式数据，已主动回退；当前读取契约保持为账号、文章状态、当前正式版本与拒绝优先受众，发布事实分别由 `ReviewRecord` 与 `SelfPublishRecord` 保存。
+- 当前主专项仍为 `IN_PROGRESS / codex`；唯一下一阶段为 S04 管理端入口整合，必须另获负责人基于本次 Commit 的授权。不得自动启动 S04、Task 14B 或 Push。
+
 ## S02 最终升级验证与收口（2026-11-30）
 
 - S01 已完成；S02 实现 Commit 为 `ea09b48562be90286a1495ab0a9c5ae31bdffa72`，其父系包含 S01 完整基线 `c870d6a7845b27739e11f99486414df35f0397c2`。

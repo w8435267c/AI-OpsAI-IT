@@ -28,6 +28,16 @@
 | Task 13 代码现状 | 六个既有提交及 13-08 修复保留；四项原始验收标准均有可追溯证据，Task 13 已为 DONE；历史 13-07 FAILED/BLOCKED 不被改写 |
 | 当前交接状态 | 无真实 Agent 切换；多格式导入、Task 12 与 Task 13 已收口；Task 14A 正在执行 |
 
+### 2026-12-01：V1.1B S03 自主发布 Service 验收收口
+
+- 起始 HEAD 为 `8f10eb5676df8cc0214362de4261de6c46718527`；S03 在该基线未提交补丁上实现，不改写 S02 Commit `ea09b48562be90286a1495ab0a9c5ae31bdffa72`。
+- 已在独立 SQLite 与 PostgreSQL 合成资源完成 Service、权限、CAS、幂等、审计/Outbox、媒体扫描、空库迁移、升级库迁移及 PostgreSQL 并发验证；历史完整 SQLite 套件 `975 passed, 23 skipped, 737 subtests passed` 为此前相同代码快照的有效证据，本轮对变动范围补跑 `33 passed, 3 skipped` 与 PostgreSQL 自主发布专项 `7 passed`。
+- S02 历史业务数据演练使用新的合成库 `opsai_s02_upgrade_data_01` 和升级目标 `opsai_s03_upgrade_data_01`，媒体文件复制至隔离私有媒体目录；未读取真实 `.env`、未访问真实持久数据库或真实员工/媒体。
+- 升级后保留历史 Article/KB 编号、版本、ReviewRecord、媒体 SHA-256 与扫描状态、受众、角色、Audit、Outbox；迁移不伪造 `SelfPublishRecord`。新自主发布仅为后续业务事实，准确关联 `SelfPublishRecord`，不创建伪造 `ReviewRecord`。
+- `selectors.py` 不在 S03 最终差异中且与 HEAD 一致：当前 Reader 契约未把证据表作为历史可读前置，合法独立审核历史仍由 `ReviewRecord` 保存；自主发布事实由 Service 与 `SelfPublishRecord` 保存。该结论不降低账号、文章状态、正式指针或拒绝优先受众过滤。
+- PostgreSQL 并发覆盖：原审核链继续由 `test_pg_concurrency.py` 覆盖提交/自动保存、重复请求、审核批准/驳回、锁等待、回滚与约束；S03 新增两管理员竞争、同键并发重放及自主发布/自动保存竞争。自主发布与审核批准不能同时对同一版本成立：前者仅接受 `DRAFT`，后者仅接受 `IN_REVIEW`，冲突由状态检查拒绝。
+- 当前结论：S03 `DONE / LOCAL COMMIT PENDING`；双端化主专项仍为 `IN_PROGRESS`，S04 管理端入口整合须单独授权。8J 继续 `BLOCKED`，Task 12/13 保持 `DONE`，Task 14 保持暂停，WAGTAIL-FORMAL-INTEGRATION-01 保持 `BACKLOG`。
+
 ### 2026-11-30：V1.1B S02 权限与升级验收收口
 
 - `OPSAI-TWO-PORTAL-SIMPLIFICATION-01` 继续为 `IN_PROGRESS / codex`；S01 已完成，S02 已完成本地实现与隔离验收，代码 Commit 为 `ea09b48562be90286a1495ab0a9c5ae31bdffa72`。

@@ -17,6 +17,7 @@ class WorkflowEventType(models.TextChoices):
     REVIEW_SUBMITTED = "review_submitted", _("提交审核")
     REVIEW_REJECTED = "review_rejected", _("审核驳回")
     REVIEW_APPROVED_PUBLISHED = "review_approved_published", _("审核通过并发布")
+    SELF_PUBLISHED = "self_published", _("知识管理员自主发布")
 
 
 class WorkflowOutboxStatus(models.TextChoices):
@@ -142,6 +143,7 @@ class IdempotencyOperation(models.TextChoices):
     SUBMIT = "submit", _("提交审核")
     REJECT = "reject", _("审核驳回")
     APPROVE_PUBLISH = "approve_publish", _("审核通过并发布")
+    SELF_PUBLISH = "self_publish", _("知识管理员自主发布")
 
 
 class IdempotencyStatus(models.TextChoices):
@@ -257,3 +259,36 @@ class WorkflowIdempotencyRecord(models.Model):
 
     def __str__(self) -> str:
         return f"{self.actor_id} {self.operation} {self.key}"
+
+
+class SelfPublishRecord(models.Model):
+    """知识管理员自主确认发布的不可变业务事实，不替代独立审核记录。"""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    article_version = models.OneToOneField(
+        "knowledge.ArticleVersion", on_delete=models.PROTECT, related_name="self_publish_record"
+    )
+    publisher = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="self_publish_records"
+    )
+    submitted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="self_published_article_versions",
+    )
+    submitted_at = models.DateTimeField()
+    confirmed_at = models.DateTimeField()
+    idempotency_record = models.OneToOneField(
+        WorkflowIdempotencyRecord,
+        on_delete=models.PROTECT,
+        related_name="self_publish_record",
+    )
+
+    class Meta:
+        db_table = "workflow_self_publish_record"
+        db_table_comment = "知识管理员自主发布的不可变事实；不表示独立审核。"
+        default_permissions = ()
+        ordering = ("-confirmed_at",)
+
+    def __str__(self) -> str:
+        return f"self-publish {self.article_version_id}"
