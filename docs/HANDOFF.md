@@ -2,6 +2,15 @@
 
 > 当前唯一获授权任务为 `OPSAI-TWO-PORTAL-SIMPLIFICATION-01`「OpsAI 双端化与知识自主发布改造」。V1.1B 六项决策已批准，允许 S01～S05；Task 14 暂停，Task 14A 历史成果保留，Task 14B 不得自动启动。
 
+## 2026-12-01：S05 技术验收完成，等待负责人操作验收
+
+- S05 起始 HEAD 为 `b1b392a2019abea4fcdcf9c01e89712b23c2fb12`，开工工作区干净。发现的唯一 P1 是成功发布后的 HTTP 重放被 View 的当前草稿预检错误拦截；已在 `apps/knowledge/manage_views.py` 最小修复，并在 `apps/knowledge/tests/test_self_publish_web.py` 增加重放、撤权和跨文章覆盖。
+- 实物补验使用 S04 专用合成 DOCX：不完整关系清单样本被安全拒绝且无草稿残留；完整样本经真实 ClamAV 得到 `clean` 后导入 `KB-000002`，表格文本保留。随后经既有 S03 Service 发布，`dev_employee` 读取正式版本成功；样本仅留在隔离目录，未进入 Git。
+- 关键结果：SQLite 自主发布专项 `10 passed, 3 skipped`；专用 PostgreSQL 自主发布 HTTP/并发专项 `13 passed, 3 subtests passed`；隔离全 `apps` 为 `982 passed, 26 skipped, 740 subtests passed`。SQLite 跳过的 26 项均为明确 PostgreSQL 专属并发/锁测试。S04 历史 PostgreSQL、ClamAV、桌面和 390×844 主链证据保持有效。
+- 验收资源继续运行且不得清理：`D:\Desktop\OpsAI\isolated-test-environments\two-portal-s04-01\source`、服务 `http://127.0.0.1:18014/`、专用 PostgreSQL `127.0.0.1:15442`、专用 ClamAV `127.0.0.1:3316`。无 `.env`；全部是合成数据和 loopback。
+- 负责人操作手册：`docs/06-Process/OpsAI-V1.1B-双端化负责人验收手册.md`。`s04_manager` 为专用合成知识管理员；密码须由负责人在隔离环境中安全设置，不能写入文档、Git 或报告。普通员工、编辑员和审核员可经受控 `/dev/login/` 模拟切换；生产设置始终关闭该入口。
+- 当前状态为 `VERIFY / OWNER ACCEPTANCE PENDING`。不要自动启动 S06、Task 14B、Task 14、Push、部署或清理任何隔离资源；负责人完成手册操作后需另行给出结论或 S06 授权。
+
 ## 2026-12-01：S04 管理端入口整合与隔离验收
 
 - 开工基线：`fusion/wagtail-poc` / `8bf44439fecaefc3f90b617fd48108f8b6885cea`。S04 只新增管理端自主发布确认页面与专项测试，并调整用户端导航文案；没有模型、迁移或 Service 实现变更。

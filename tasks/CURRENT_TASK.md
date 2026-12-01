@@ -1,6 +1,13 @@
 # OpsAI Current Task
 
-> 当前唯一获授权任务：`OPSAI-TWO-PORTAL-SIMPLIFICATION-01`「OpsAI 双端化与知识自主发布改造」，状态为 `IN_PROGRESS / codex`。V1.1B 已由负责人正式批准，允许开展 S01～S05；Task 14 暂停，14A 历史成果保留，Task 14B 不得自动启动。Task 12、Task 13 均为 `DONE`。
+> 当前唯一获授权任务：`OPSAI-TWO-PORTAL-SIMPLIFICATION-01`「OpsAI 双端化与知识自主发布改造」，状态为 `VERIFY / OWNER ACCEPTANCE PENDING`。V1.1B 已由负责人正式批准，允许开展 S01～S05；Task 14 暂停，14A 历史成果保留，Task 14B 不得自动启动。Task 12、Task 13 均为 `DONE`。
+
+## S05 双端联合技术验收（2026-12-01）
+
+- S05 已完成技术验收并转为 `VERIFY / OWNER ACCEPTANCE PENDING`。唯一发现的 P1 已最小修复：自主发布成功后的同键重放现在由 S03 Service 返回受控幂等结果；View 仍验证 URL 文章归属，S03 仍验证当前直接权限、活动空间、请求指纹、CAS 和发布前置。
+- 隔离验证：自主发布 HTTP/Service SQLite `10 passed, 3 skipped`；专用 PostgreSQL `13 passed, 3 subtests passed`；隔离全 `apps` `982 passed, 26 skipped, 740 subtests passed`。26 个 skipped 均为 SQLite 下的 PostgreSQL 专属锁/并发测试，未被计为通过；S04 的完整 PostgreSQL、真实 ClamAV、1280×720 与 390×844 主链证据已核对源码后继承。
+- 保留负责人验收环境：`http://127.0.0.1:18014/`（用户端）与 `http://127.0.0.1:18014/manage/knowledge/`（管理端）；操作手册为 `docs/06-Process/OpsAI-V1.1B-双端化负责人验收手册.md`。仅使用 S04 专用合成 SQLite、媒体、PostgreSQL 和 ClamAV，未读取 `.env` 或触及真实环境。
+- 等待负责人按手册完成最终操作验收；不得自动启动 S06、Task 14B 或 Push。
 
 ## S04 管理端入口整合（2026-12-01）
 

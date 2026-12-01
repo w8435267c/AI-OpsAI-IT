@@ -5,6 +5,7 @@ from uuid import uuid4
 
 from django.conf import settings
 from django.contrib import messages
+from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.http import FileResponse, HttpRequest, HttpResponse, HttpResponseNotFound, JsonResponse
 from django.shortcuts import render
@@ -42,7 +43,13 @@ from apps.knowledge.media_services import (
     remove_draft_media,
     upload_draft_media,
 )
-from apps.knowledge.models import Article, ArticleVersionImportSource, Category, MediaScanStatus
+from apps.knowledge.models import (
+    Article,
+    ArticleVersion,
+    ArticleVersionImportSource,
+    Category,
+    MediaScanStatus,
+)
 from apps.knowledge.self_publish_authorization import (
     SelfPublishAuthorizationError,
     require_self_publish_authorization,
@@ -965,25 +972,35 @@ def manage_article_self_publish(request: HttpRequest, kb_no: str) -> HttpRespons
         unknown = set(request.POST) - _SELF_PUBLISH_FIELDS - {"csrfmiddlewaretoken"}
         if unknown or any(not request.POST.get(name) for name in _SELF_PUBLISH_FIELDS):
             return HttpResponse("自主发布请求无效。", status=400)
-        if request.POST["draft_id"] != str(detail.draft_id):
-            return HttpResponse("草稿已更新，请返回编辑页刷新后重新确认。", status=409)
         try:
             expected_lock_version = int(request.POST["expected_lock_version"])
         except (TypeError, ValueError):
             return HttpResponse("草稿锁版本无效。", status=400)
-        if expected_lock_version != detail.lock_version:
+        try:
+            draft_id = ArticleVersion._meta.pk.to_python(request.POST["draft_id"])
+        except (TypeError, ValueError, ValidationError):
+            return HttpResponse("草稿标识无效。", status=400)
+        # 只接受 URL 所指文章的版本。不能在 HTTP 层把“已经发布的旧草稿”
+        # 直接当作冲突：同一幂等键的网络重放应交给 S03 Service 返回已保存结果。
+        if not ArticleVersion.objects.filter(pk=draft_id, article_id=article.pk).exists():
             return HttpResponse("草稿已更新，请返回编辑页刷新后重新确认。", status=409)
         try:
             result = self_publish_article_version(
                 actor=request.user,
-                version_id=detail.draft_id,
+                version_id=draft_id,
                 expected_lock_version=expected_lock_version,
                 idempotency_key=request.POST["idempotency_key"],
             )
         except SelfPublishArticleVersionError as error:
             return _self_publish_error_response(error)
-        published_version = Article.objects.get(pk=result.article_id).current_published_version
-        successor = Article.objects.get(pk=result.article_id).latest_working_version
+        published_version = (
+            ArticleVersion.objects.filter(pk=result.published_version_id).only("version_no").first()
+        )
+        successor = (
+            ArticleVersion.objects.filter(pk=result.successor_draft_id).only("version_no").first()
+        )
+        if published_version is None or successor is None:
+            return HttpResponse("自主发布结果暂时不可用，请稍后重试。", status=503)
         messages.success(
             request,
             f"已自主发布 v{published_version.version_no}；员工将按正式受众规则读取。"

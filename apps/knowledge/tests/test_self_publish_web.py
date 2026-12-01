@@ -158,3 +158,50 @@ class SelfPublishWebTests(TestCase):
         self.assertEqual(normal.post(self.url, self._payload()).status_code, 403)
         self.draft.refresh_from_db()
         self.assertEqual(self.draft.status, VersionStatus.DRAFT)
+
+    def test_successful_request_replay_uses_s03_idempotency_result(self):
+        client = Client()
+        client.force_login(self.manager)
+        payload = self._payload()
+
+        first = client.post(self.url, payload)
+        self.assertEqual(first.status_code, 303)
+        replay = client.post(self.url, payload)
+
+        self.assertEqual(replay.status_code, 303)
+        self.assertEqual(
+            replay["Location"], reverse("knowledge_manage:edit", args=[self.article.kb_no])
+        )
+        self.assertEqual(SelfPublishRecord.objects.filter(article_version=self.draft).count(), 1)
+        self.assertEqual(WorkflowOutboxEvent.objects.filter(event_type="self_published").count(), 1)
+
+    def test_replay_still_rejects_revoked_or_cross_article_requests(self):
+        client = Client()
+        client.force_login(self.manager)
+        payload = self._payload()
+        self.assertEqual(client.post(self.url, payload).status_code, 303)
+
+        scope = KnowledgeManagerSpaceScope.objects.get(manager=self.manager, space=self.space)
+        scope.is_active = False
+        scope.save(update_fields=["is_active"])
+        self.assertEqual(client.post(self.url, payload).status_code, 403)
+
+        other_article = Article.objects.create(
+            kb_no=f"KB-{420000 + Article.objects.count():06d}",
+            title="S04 另一篇文章",
+            space=self.space,
+            category=self.category,
+            article_type=ArticleType.GUIDE,
+            audience_policy=AudiencePolicy.ALL_EMPLOYEES,
+            article_status=ArticleStatus.ACTIVE,
+            owner=self.manager,
+            created_by=self.manager,
+            updated_by=self.manager,
+            review_due_at=timezone.now() + timedelta(days=30),
+        )
+        self.assertEqual(
+            client.post(
+                reverse("knowledge_manage:self_publish", args=[other_article.kb_no]), payload
+            ).status_code,
+            404,
+        )

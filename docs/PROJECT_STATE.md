@@ -9,7 +9,7 @@
 | 快照日期 | 2026-12-01 |
 | 当前工作区 | `D:\Desktop\OpsAI\AI-OpsAI-IT-fusion-integration-01` |
 | 当前分支 | `fusion/wagtail-poc` |
-| 本轮开工基线 HEAD | `8bf44439fecaefc3f90b617fd48108f8b6885cea`（S04） |
+| 本轮开工基线 HEAD | `b1b392a2019abea4fcdcf9c01e89712b23c2fb12`（S05） |
 | 远端实时核验 | GitHub 与 Gitee 的 `fusion/wagtail-poc` 均为 `894483ab1fd60ce72e8225d08a58a54586d9a80e`；Task 14A 开工前本地工作区干净，本轮不 Push |
 | 当前阶段 | V1.1B 双端化与知识自主发布专项 `IN_PROGRESS / codex`；Task 14 已暂停 |
 | 正式技术主体 | Python 3.13 + Django 5.2 LTS 模块化单体 |
@@ -26,7 +26,16 @@
 | Task 12E 真实浏览器验收 | `PASS_WITH_VISUAL_FINDINGS`；P0/P1/P2 均为 0，P3 为 2 |
 | 当前业务主线 | 本地演示数据、Service 闭环和审核 Web 已实现；Task 12 与 Task 13 已按 Django V1 范围完成正式证据收口为 DONE |
 | Task 13 代码现状 | 六个既有提交及 13-08 修复保留；四项原始验收标准均有可追溯证据，Task 13 已为 DONE；历史 13-07 FAILED/BLOCKED 不被改写 |
-| 当前交接状态 | 无真实 Agent 切换；S04 已完成隔离验收，等待负责人基于 S04 Commit 单独授权 S05 |
+| 当前交接状态 | 无真实 Agent 切换；S05 技术验收已完成，等待负责人按验收手册完成操作验收 |
+
+### 2026-12-01：V1.1B S05 双端联合技术验收
+
+- S05 开工实际基线为 `b1b392a2019abea4fcdcf9c01e89712b23c2fb12`，工作区干净；S01～S04 均是该基线祖先，本轮未读取 `.env`、未连接持久 PostgreSQL，也未操作其他 Worktree 或既有 S02/S03 环境。
+- 实物补验：在 S04 专用 SQLite、私有媒体和真实 ClamAV 中生成新的合成 DOCX；缺少 Word 关系清单的首个样本被安全拒绝且未创建草稿，结构完整的第二个样本扫描为 `clean` 后导入为 `KB-000002` 草稿，保留表格文本。该草稿经既有 S03 Service 自主发布后，`dev_employee` 可读取正式版本；临时样本保留在隔离目录且未进入 Git。
+- 复现并修复一个 P1 HTTP 幂等缺陷：首次自主发布成功但响应丢失时，旧实现会在 View 层将原草稿与新后继草稿不一致直接判为冲突，无法返回 S03 已持久化的幂等结果。现仅在 HTTP 层确认版本属于 URL 对应 Article，再委托 S03 Service 判断授权、请求指纹、CAS 与重放；提示版本来自 Service 返回的确切发布/后继版本，不重新读取可被并发改变的当前指针。
+- 新增 HTTP 重放、撤权重放和跨文章伪造测试。隔离 SQLite 专项 `10 passed, 3 skipped`；专用 PostgreSQL 同一专项 `13 passed, 3 subtests passed`；隔离全 `apps` 回归在临时合成 settings 导入变量下为 `982 passed, 26 skipped, 740 subtests passed`。26 个 skipped 全为 SQLite 下明确标注 PostgreSQL 专属锁/并发测试，未计为通过。
+- S04 专用源码快照仅同步本轮两份修复文件，SHA-256 与正式工作区相同；快照无 `.env`。专用 PostgreSQL `127.0.0.1:15442` 和 ClamAV `127.0.0.1:3316` 均仍是独立合成资源。浏览器复核：知识管理员用户端可进入管理端；普通员工不显示管理入口，直访管理列表返回统一拒绝页面；S04 既有 1280×720 与 390×844 创建、媒体扫描、发布与员工读取证据可继承。
+- 已保留本机负责人验收环境和手册 `docs/06-Process/OpsAI-V1.1B-双端化负责人验收手册.md`。专项状态转为 `VERIFY / OWNER ACCEPTANCE PENDING`；Task 14 继续暂停、8J 继续 BLOCKED、WAGTAIL-FORMAL-INTEGRATION-01 继续 BACKLOG，不启动 S06 或 Push。
 
 ### 2026-12-01：V1.1B S04 管理端入口整合验收收口
 
