@@ -2,7 +2,7 @@
 
 > 当前唯一获授权任务为 `OPSAI-TWO-PORTAL-SIMPLIFICATION-01`「OpsAI 双端化与知识自主发布改造」。V1.1B 六项决策已批准，允许 S01～S05；Task 14 暂停，Task 14A 历史成果保留，Task 14B 不得自动启动。
 
-## 2026-12-01：S03 最终升级验收与本地提交准备
+## 2026-12-01：S03 最终升级验收与本地提交
 
 - 起始基线：`fusion/wagtail-poc` / `8f10eb5676df8cc0214362de4261de6c46718527`。S03 仅在当前工作区未提交补丁中实现，未覆盖 S02 成果。
 - S02 `seed_demo_data` 不创建 Article 的原因是其早期最小演示职责；S02 快照实际含有 `apps/knowledge/services.py:create_article` 与正式 KB 编号原子创建 Service。本次历史样本通过该正式 Service、受控上传、真实 ClamAV、提交审核和独立批准创建。
@@ -10,7 +10,7 @@
 - 升级完整性：历史 KB、Article/Version 指针、ReviewRecord、媒体 SHA-256/扫描、受众/角色、Audit/Outbox 均保留；没有回填或伪造自主发布记录。随后新自主发布关联一条 `SelfPublishRecord`、一条审计和一条 Outbox，且不创建 ReviewRecord。
 - 发现并修复重新发布时先校验新 `PUBLISHED` 造成条件唯一约束冲突的问题；现先将旧正式版本转为 `SUPERSEDED`。SQLite 受影响回归 `33 passed, 3 skipped`，隔离 PostgreSQL 自主发布专项 `7 passed`，Django check 与迁移一致性通过。
 - `selectors.py` 的临时证据表读取门槛已主动回退且最终与 HEAD 一致；它不属于同步遗漏。Reader 继续按账号、文章状态、当前 `PUBLISHED` 指针和拒绝优先受众读取；独立审核/自主发布事实分别由 `ReviewRecord`/`SelfPublishRecord` 保存。
-- 下一步仅可在本地 Commit 完成后，由负责人另行授权 S04。不得自动启动 S04、Task 14B、Push 或操作真实环境；Gitee TLS 继续为 `UNKNOWN`。
+- 业务实现 Commit：`27a48a2993fa4ac9d73e92728497b0d59f0e1ecb`。下一步仅可由负责人另行授权 S04。不得自动启动 S04、Task 14B、Push 或操作真实环境；Gitee TLS 继续为 `UNKNOWN`。
 
 ## 2026-11-30：S02 最终升级验证与交接边界
 

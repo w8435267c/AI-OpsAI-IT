@@ -8,7 +8,7 @@
 - 真实 S02→S03 升级演练使用隔离合成 PostgreSQL、私有媒体和专用 ClamAV：历史 Article、版本链、ReviewRecord、媒体 SHA-256/扫描状态、受众、角色、Audit 与 Outbox 保持不变；升级后再完成一次新自主发布。
 - 发现并修复已有正式版本时的发布顺序问题：先将旧正式版本转为 `SUPERSEDED`，再校验并写入新 `PUBLISHED`，避免 PostgreSQL 条件唯一约束冲突。
 - `apps/knowledge/selectors.py` 与开工 HEAD 一致。此前临时增加的“读取时必须查询发布证据”条件会拒绝合法历史正式数据，已主动回退；当前读取契约保持为账号、文章状态、当前正式版本与拒绝优先受众，发布事实分别由 `ReviewRecord` 与 `SelfPublishRecord` 保存。
-- 当前主专项仍为 `IN_PROGRESS / codex`；唯一下一阶段为 S04 管理端入口整合，必须另获负责人基于本次 Commit 的授权。不得自动启动 S04、Task 14B 或 Push。
+- S03 业务实现已提交为 `27a48a2993fa4ac9d73e92728497b0d59f0e1ecb`；当前主专项仍为 `IN_PROGRESS / codex`。唯一下一阶段为 S04 管理端入口整合，必须另获负责人基于本次 Commit 的授权。不得自动启动 S04、Task 14B 或 Push。
 
 ## S02 最终升级验证与收口（2026-11-30）
 

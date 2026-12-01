@@ -36,7 +36,7 @@
 - 升级后保留历史 Article/KB 编号、版本、ReviewRecord、媒体 SHA-256 与扫描状态、受众、角色、Audit、Outbox；迁移不伪造 `SelfPublishRecord`。新自主发布仅为后续业务事实，准确关联 `SelfPublishRecord`，不创建伪造 `ReviewRecord`。
 - `selectors.py` 不在 S03 最终差异中且与 HEAD 一致：当前 Reader 契约未把证据表作为历史可读前置，合法独立审核历史仍由 `ReviewRecord` 保存；自主发布事实由 Service 与 `SelfPublishRecord` 保存。该结论不降低账号、文章状态、正式指针或拒绝优先受众过滤。
 - PostgreSQL 并发覆盖：原审核链继续由 `test_pg_concurrency.py` 覆盖提交/自动保存、重复请求、审核批准/驳回、锁等待、回滚与约束；S03 新增两管理员竞争、同键并发重放及自主发布/自动保存竞争。自主发布与审核批准不能同时对同一版本成立：前者仅接受 `DRAFT`，后者仅接受 `IN_REVIEW`，冲突由状态检查拒绝。
-- 当前结论：S03 `DONE / LOCAL COMMIT PENDING`；双端化主专项仍为 `IN_PROGRESS`，S04 管理端入口整合须单独授权。8J 继续 `BLOCKED`，Task 12/13 保持 `DONE`，Task 14 保持暂停，WAGTAIL-FORMAL-INTEGRATION-01 保持 `BACKLOG`。
+- 当前结论：S03 `DONE / LOCAL COMMIT 27a48a2993fa4ac9d73e92728497b0d59f0e1ecb`；双端化主专项仍为 `IN_PROGRESS`，S04 管理端入口整合须单独授权。8J 继续 `BLOCKED`，Task 12/13 保持 `DONE`，Task 14 保持暂停，WAGTAIL-FORMAL-INTEGRATION-01 保持 `BACKLOG`。
 
 ### 2026-11-30：V1.1B S02 权限与升级验收收口
 
