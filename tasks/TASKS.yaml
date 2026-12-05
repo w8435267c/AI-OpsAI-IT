@@ -89,8 +89,8 @@ tasks:
   - id: "V12-02"
     title: "旧角色兼容与迁移方案"
     priority: MUST
-    status: BACKLOG
-    owner: unassigned
+    status: DONE
+    owner: codex
     dependencies:
       - "V12-01"
     objective: "旧角色映射、迁移预览和回滚方案；不执行迁移。"
@@ -101,9 +101,11 @@ tasks:
       - "按任务清单执行与风险相称的静态、自动化或隔离验证；未授权项不得执行。"
     result:
       commits: []
-      verification: []
+      verification:
+        - "2026-12-05：V12-02 完成旧角色兼容、迁移预览、长期/临时授权、空间范围、人工确认和批次回滚设计；设计文件为 docs/06-Process/V12-02-旧角色兼容与迁移回滚方案.md。"
+        - "仓库外纯 Python 合成规则验证覆盖最小身份、旧角色候选、Permission/Scope 缺失、时间边界、撤销、技术超级用户、受众/历史保护、预览过期和回滚保护；未加载 Django、连接数据库或读取真实账号。"
       notes:
-        - "仅规划，未开始实施。"
+        - "DONE / MIGRATION DESIGN PASS 仅表示设计完成。真实迁移、模型/Migration、账号权限数据和回滚执行由 V12-03/V12-10 在独立授权下实施；V12-03～V12-12 状态不变。"
 
   - id: "V12-03"
     title: "管理端能力整合"
