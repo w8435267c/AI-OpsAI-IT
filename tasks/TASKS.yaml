@@ -1,7 +1,7 @@
 project: AI-OpsAI-IT-wagtail-poc
 branch: fusion/wagtail-poc
 version: 1
-updated_at: "2026-12-01"
+updated_at: "2026-12-05"
 
 status_compatibility:
   current_standard_states: [BACKLOG, READY, IN_PROGRESS, VERIFY, DONE, BLOCKED, PAUSED, WAITING_FOR_USER]
@@ -66,8 +66,8 @@ tasks:
   - id: "V12-01"
     title: "V1.2 双端三角色权限矩阵设计"
     priority: MUST
-    status: BACKLOG
-    owner: unassigned
+    status: WAITING_FOR_USER
+    owner: codex
     dependencies: []
     objective: "基于负责人确认的 V1.2 产品角色，设计最小权限矩阵和旧角色兼容边界。"
     acceptance:
@@ -79,8 +79,11 @@ tasks:
       - "只读核对当前 roles.py、管理入口、现有测试和 PRD V1.2。"
     result:
       commits: []
-      verification: []
-      notes: []
+      verification:
+        - "2026-12-05：已完成只读代码与资料调查，形成 docs/06-Process/V12-01-双端三角色权限矩阵与实施契约.md；未执行角色迁移、权限授予、业务代码、测试、数据库或环境操作。"
+        - "复用 OPS-CR-001-CLOSEOUT-R2 的实际 PyYAML 6.0.3 任务池校验作为历史基线：63 个任务、无重复键/ID、无缺失依赖、自依赖或循环。"
+      notes:
+        - "等待负责人批准 D01～D08 权限与兼容选择题；批准前 V12-01 不是 DONE，V12-02～V12-12 保持 BACKLOG。"
   - id: "V12-02"
     title: "旧角色兼容与迁移方案"
     priority: MUST
