@@ -1,24 +1,24 @@
 # OpsAI Current Task
 
-> `V12-01`「V1.2 双端三角色权限矩阵设计」已完成最终设计验收，状态为 `DONE`。V12-01A 调查、V12-01B 16 项决策和 V12-01C 正式契约均已完成；仅完成权限设计，未实施业务代码。当前没有已授权的业务实施任务；下一项仅建议 V12-02，必须由负责人基于本 HEAD 单独授权。
+> `V12-01`「V1.2 双端三角色权限矩阵设计」已完成最终设计验收，状态为 `DONE / DESIGN APPROVED`。V12-01A 调查、V12-01B 16 项历史记录与 D01～D09 正式裁决、V12-01C 正式契约已统一；仅完成权限设计，未实施业务代码。当前没有已授权的业务实施任务；下一项仅建议 V12-02，必须由负责人基于本次收口后的精确 HEAD 单独授权。
 
-> 契约文件：`docs/06-Process/V12-01-双端三角色权限矩阵与实施契约.md`。历史任务 `OPSAI-TWO-PORTAL-SIMPLIFICATION-01` 的 S01～S05 证据继续保留；S05-P1-01 停止在历史验收失败承接状态，不按旧角色语义继续实施。
+> 契约文件：`docs/06-Process/V12-01-双端三角色权限矩阵与实施契约.md`。以下 S01～S05 及其“当前/下一步”措辞均为历史记录，不能视作当前有效授权；S05-P1-01 停止在历史验收失败承接状态，不按旧角色语义继续实施。
 
-## S05 双端联合技术验收（2026-12-01）
+## 历史记录：S05 双端联合技术验收（2026-12-01）
 
 - S05 已完成技术验收并转为 `VERIFY / OWNER ACCEPTANCE PENDING`。唯一发现的 P1 已最小修复：自主发布成功后的同键重放现在由 S03 Service 返回受控幂等结果；View 仍验证 URL 文章归属，S03 仍验证当前直接权限、活动空间、请求指纹、CAS 和发布前置。
 - 隔离验证：自主发布 HTTP/Service SQLite `10 passed, 3 skipped`；专用 PostgreSQL `13 passed, 3 subtests passed`；隔离全 `apps` `982 passed, 26 skipped, 740 subtests passed`。26 个 skipped 均为 SQLite 下的 PostgreSQL 专属锁/并发测试，未被计为通过；S04 的完整 PostgreSQL、真实 ClamAV、1280×720 与 390×844 主链证据已核对源码后继承。
 - 保留负责人验收环境：`http://127.0.0.1:18014/`（用户端）与 `http://127.0.0.1:18014/manage/knowledge/`（管理端）；操作手册为 `docs/06-Process/OpsAI-V1.1B-双端化负责人验收手册.md`。仅使用 S04 专用合成 SQLite、媒体、PostgreSQL 和 ClamAV，未读取 `.env` 或触及真实环境。
 - 等待负责人按手册完成最终操作验收；不得自动启动 S06、Task 14B 或 Push。
 
-## S04 管理端入口整合（2026-12-01）
+## 历史记录：S04 管理端入口整合（2026-12-01）
 
 - S04 已完成：普通员工首页只在有既有管理权限时显示“进入管理端”；知识管理员在既有编辑器中可先保存、再查看实际草稿/正式版本/受众提示并确认自主发布。确认 POST 只委托 S03 Service，保留审核链、ReviewRecord 与所有旧路由。
 - 新的确认页强制当前 `draft_id`、CAS 锁版本及幂等键，发布前重新校验 S02 的直接 Permission、知识管理员角色、活动空间和 S03 的媒体/状态前置；权限撤销、旧草稿、错误范围、未通过扫描媒体与重复请求均由 HTTP/Service 安全拒绝。
 - 隔离 SQLite 全 apps 为 `980 passed, 26 skipped, 740 subtests passed`；PostgreSQL 独立空库迁移和 S03 并发/审核/页面专项为 `23 passed, 3 subtests passed`。1280×720 和 390×844 浏览器均完成创建、上传扫描、保存、确认发布、员工可读与无权管理入口拒绝；手机无横向溢出。
 - S04 本轮仅形成独立本地 Commit；主专项仍为 `IN_PROGRESS / codex`。唯一后续建议为 S05，必须另获负责人基于 S04 完整 Commit 的单独授权；不得自动启动 S05、Task 14B 或 Push。
 
-## S03 受控自主发布 Service 收口（2026-12-01）
+## 历史记录：S03 受控自主发布 Service 收口（2026-12-01）
 
 - S03 已完成：`SelfPublishRecord`、自主发布 Service、幂等/审计/Outbox 事实与受影响回归均已验证；独立审核的 `ReviewRecord` 路径及历史记录保持不变。
 - 真实 S02→S03 升级演练使用隔离合成 PostgreSQL、私有媒体和专用 ClamAV：历史 Article、版本链、ReviewRecord、媒体 SHA-256/扫描状态、受众、角色、Audit 与 Outbox 保持不变；升级后再完成一次新自主发布。
@@ -26,7 +26,7 @@
 - `apps/knowledge/selectors.py` 与开工 HEAD 一致。此前临时增加的“读取时必须查询发布证据”条件会拒绝合法历史正式数据，已主动回退；当前读取契约保持为账号、文章状态、当前正式版本与拒绝优先受众，发布事实分别由 `ReviewRecord` 与 `SelfPublishRecord` 保存。
 - S03 业务实现已提交为 `27a48a2993fa4ac9d73e92728497b0d59f0e1ecb`；当前主专项仍为 `IN_PROGRESS / codex`。唯一下一阶段为 S04 管理端入口整合，必须另获负责人基于本次 Commit 的授权。不得自动启动 S04、Task 14B 或 Push。
 
-## S02 最终升级验证与收口（2026-11-30）
+## 历史记录：S02 最终升级验证与收口（2026-11-30）
 
 - S01 已完成；S02 实现 Commit 为 `ea09b48562be90286a1495ab0a9c5ae31bdffa72`，其父系包含 S01 完整基线 `c870d6a7845b27739e11f99486414df35f0397c2`。
 - 历史证据保持：隔离 SQLite check/迁移、PostgreSQL 17.11 空库迁移至 `knowledge.0011`、`63 passed, 51 subtests passed`、Ruff 与 `git diff --check` 均通过。
