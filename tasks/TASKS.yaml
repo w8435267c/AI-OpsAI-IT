@@ -3,6 +3,15 @@ branch: fusion/wagtail-poc
 version: 1
 updated_at: "2026-12-01"
 
+status_compatibility:
+  current_standard_states: [BACKLOG, READY, IN_PROGRESS, VERIFY, DONE, BLOCKED, PAUSED, WAITING_FOR_USER]
+  historical_compound_states:
+    - "DONE / PASS"
+    - "DONE / SYNCED"
+    - "PAUSED / IN_PROGRESS HISTORY PRESERVED"
+    - "WAITING_FOR_USER / OWNER ACCEPTANCE PENDING"
+  rule: "历史复合状态保留原值作为历史证据，不批量重置；新任务使用主状态字段，详细验收结论写入 result、notes 或验收报告。OPS-CR-001 当前为 DONE / DOCUMENTATION CLOSED，表示需求资料封板，不表示 V12 业务代码已实施。"
+
 evidence_boundary:
   - "2026-12-01：OPSAI-TWO-PORTAL-SIMPLIFICATION-01 的 S03 已在独立合成 SQLite/PostgreSQL、独立私有媒体与专用 ClamAV 中完成自主发布 Service、空库迁移及含 S02 历史业务数据升级验证，并形成 Commit 27a48a2993fa4ac9d73e92728497b0d59f0e1ecb；未读取 .env、未连接真实持久数据库、未 Push。S03 仅完成本专项，不代表双端化主任务已完成。"
   - "正式 Django 工程当前已有 Task 12E 累计自动化证据：717 passed、9 skipped、571 subtests、0 failed；Django system check、迁移一致性检查、Ruff、Format、git diff --check 与 node --check 通过。9 个 skipped 项为 SQLite test settings 下的 PostgreSQL 专项。"
@@ -30,6 +39,270 @@ s02_final_upgrade_evidence:
   next_authorized_stage: "S03 自主发布 Service，须由负责人基于后续完整 HEAD 单独授权；不得自动启动。"
 
 tasks:
+  - id: "OPS-CR-001"
+    title: "V1.2 双端简化版需求变更与全项目资料同步"
+    priority: MUST
+    status: "DONE / DOCUMENTATION CLOSED"
+    owner: codex
+    dependencies: []
+    objective: >
+      在不修改业务代码、测试、迁移、数据库、部署或敏感配置的前提下，将项目需求基线升级为
+      PRD V1.2 双端三角色模型，保留历史资料并同步架构、API、ADR、状态、接力和后续改造任务。
+    acceptance:
+      - "PRD V1.2 已建立并明确为当前唯一有效基线，V1.1B/V1.1A 原件保留。"
+      - "双端三角色、取消强制审核前置、保留受众与安全边界均在当前资料中可追溯。"
+      - "影响清单、版本索引、后续代码改造任务和一致性验收报告已建立。"
+      - "工作区差异严格限于文档、ADR 和任务管理元数据。"
+    verification:
+      - "执行 git status、diff --stat、diff --check、YAML 解析和 Markdown/引用扫描。"
+      - "不执行业务测试、迁移、Docker、真实数据库或生产配置操作。"
+    result:
+      commits: []
+      verification:
+        - "2026-12-05：OPS-CR-001-CLOSEOUT-R2 在仓库外独立 Python 3.13.13 + PyYAML 6.0.3 环境实际安全解析任务池；63 个任务、重复映射键/重复 ID/缺失依赖/自依赖/循环均未发现，V12-01～V12-12 均为 BACKLOG，Task 14 保持 PAUSED。"
+      notes:
+        - "2026-12-05：OPS-CR-001-CLOSEOUT-R2 完成；PRD 15 章/4 附录、需求追溯 105/105、157 项资料主处置表、任务依赖和 YAML 安全解析均已验证；业务代码改造未启动。"
+
+  - id: "V12-01"
+    title: "V1.2 双端三角色权限矩阵设计"
+    priority: MUST
+    status: BACKLOG
+    owner: unassigned
+    dependencies: []
+    objective: "基于负责人确认的 V1.2 产品角色，设计最小权限矩阵和旧角色兼容边界。"
+    acceptance:
+      - "开始前必须取得项目负责人对 V12-01 的单独授权；权限矩阵不作为开始前置。"
+      - "明确超级管理员、普通管理员、普通用户的操作矩阵，并单独列出内容受众权限。"
+      - "不擅自把角色映射为 is_staff、is_superuser、Group 或 Permission。"
+      - "形成可回滚的旧角色映射选择题，并由负责人批准权限矩阵后才可验收完成。"
+    verification:
+      - "只读核对当前 roles.py、管理入口、现有测试和 PRD V1.2。"
+    result:
+      commits: []
+      verification: []
+      notes: []
+  - id: "V12-02"
+    title: "旧角色兼容与迁移方案"
+    priority: MUST
+    status: BACKLOG
+    owner: unassigned
+    dependencies:
+      - "V12-01"
+    objective: "旧角色映射、迁移预览和回滚方案；不执行迁移。"
+    acceptance:
+      - "必须先满足任务清单中的前置条件并保留内容受众拒绝优先。"
+      - "本任务不得扩大到未授权的数据库、部署、Wagtail 正式融合或其他业务范围。"
+    verification:
+      - "按任务清单执行与风险相称的静态、自动化或隔离验证；未授权项不得执行。"
+    result:
+      commits: []
+      verification: []
+      notes:
+        - "仅规划，未开始实施。"
+
+  - id: "V12-03"
+    title: "管理端能力整合"
+    priority: MUST
+    status: BACKLOG
+    owner: unassigned
+    dependencies:
+      - "V12-01"
+      - "V12-02"
+    objective: "统一管理入口；不修改普通用户端。"
+    acceptance:
+      - "必须先满足任务清单中的前置条件并保留内容受众拒绝优先。"
+      - "本任务不得扩大到未授权的数据库、部署、Wagtail 正式融合或其他业务范围。"
+    verification:
+      - "按任务清单执行与风险相称的静态、自动化或隔离验证；未授权项不得执行。"
+    result:
+      commits: []
+      verification: []
+      notes:
+        - "仅规划，未开始实施。"
+
+  - id: "V12-04"
+    title: "直接发布服务适配"
+    priority: MUST
+    status: BACKLOG
+    owner: unassigned
+    dependencies:
+      - "V12-01"
+      - "V12-03"
+    objective: "授权管理员直接发布/下架，保留事务、CAS、审计、幂等。"
+    acceptance:
+      - "必须先满足任务清单中的前置条件并保留内容受众拒绝优先。"
+      - "本任务不得扩大到未授权的数据库、部署、Wagtail 正式融合或其他业务范围。"
+    verification:
+      - "按任务清单执行与风险相称的静态、自动化或隔离验证；未授权项不得执行。"
+    result:
+      commits: []
+      verification: []
+      notes:
+        - "仅规划，未开始实施。"
+
+  - id: "V12-05"
+    title: "旧审核状态兼容"
+    priority: MUST
+    status: BACKLOG
+    owner: unassigned
+    dependencies:
+      - "V12-02"
+      - "V12-04"
+    objective: "取消强制前置，保留历史状态，可选质量检查待确认。"
+    acceptance:
+      - "必须先满足任务清单中的前置条件并保留内容受众拒绝优先。"
+      - "本任务不得扩大到未授权的数据库、部署、Wagtail 正式融合或其他业务范围。"
+    verification:
+      - "按任务清单执行与风险相称的静态、自动化或隔离验证；未授权项不得执行。"
+    result:
+      commits: []
+      verification: []
+      notes:
+        - "仅规划，未开始实施。"
+
+  - id: "V12-06"
+    title: "Wagtail 发布入口适配"
+    priority: SHOULD
+    status: BACKLOG
+    owner: unassigned
+    dependencies:
+      - "V12-04"
+    objective: "仅正式融合授权后执行，禁止把隔离 PoC 当正式能力。"
+    acceptance:
+      - "必须先满足任务清单中的前置条件并保留内容受众拒绝优先。"
+      - "本任务不得扩大到未授权的数据库、部署、Wagtail 正式融合或其他业务范围。"
+    verification:
+      - "按任务清单执行与风险相称的静态、自动化或隔离验证；未授权项不得执行。"
+    result:
+      commits: []
+      verification: []
+      notes:
+        - "仅规划，未开始实施。"
+
+  - id: "V12-07"
+    title: "正式读取与版本恢复适配"
+    priority: MUST
+    status: BACKLOG
+    owner: unassigned
+    dependencies:
+      - "V12-04"
+      - "V12-05"
+    objective: "验证员工可见集合、版本链、恢复和下架安全。"
+    acceptance:
+      - "必须先满足任务清单中的前置条件并保留内容受众拒绝优先。"
+      - "本任务不得扩大到未授权的数据库、部署、Wagtail 正式融合或其他业务范围。"
+    verification:
+      - "按任务清单执行与风险相称的静态、自动化或隔离验证；未授权项不得执行。"
+    result:
+      commits: []
+      verification: []
+      notes:
+        - "仅规划，未开始实施。"
+
+  - id: "V12-08"
+    title: "审计、通知和统计口径"
+    priority: MUST
+    status: BACKLOG
+    owner: unassigned
+    dependencies:
+      - "V12-04"
+      - "V12-05"
+    objective: "区分直接发布、可选检查和历史审核，补充幂等事件。"
+    acceptance:
+      - "必须先满足任务清单中的前置条件并保留内容受众拒绝优先。"
+      - "本任务不得扩大到未授权的数据库、部署、Wagtail 正式融合或其他业务范围。"
+    verification:
+      - "按任务清单执行与风险相称的静态、自动化或隔离验证；未授权项不得执行。"
+    result:
+      commits: []
+      verification: []
+      notes:
+        - "仅规划，未开始实施。"
+
+  - id: "V12-09"
+    title: "API 与管理页面适配"
+    priority: MUST
+    status: BACKLOG
+    owner: unassigned
+    dependencies:
+      - "V12-03"
+      - "V12-05"
+    objective: "先形成接口/页面兼容矩阵，再按授权改造。"
+    acceptance:
+      - "必须先满足任务清单中的前置条件并保留内容受众拒绝优先。"
+      - "本任务不得扩大到未授权的数据库、部署、Wagtail 正式融合或其他业务范围。"
+    verification:
+      - "按任务清单执行与风险相称的静态、自动化或隔离验证；未授权项不得执行。"
+    result:
+      commits: []
+      verification: []
+      notes:
+        - "仅规划，未开始实施。"
+
+  - id: "V12-10"
+    title: "数据兼容与历史验证"
+    priority: MUST
+    status: BACKLOG
+    owner: unassigned
+    dependencies:
+      - "V12-02"
+    objective: "制定备份、迁移前检查、回滚及历史验证方案；本轮不执行。"
+    acceptance:
+      - "必须先满足任务清单中的前置条件并保留内容受众拒绝优先。"
+      - "本任务不得扩大到未授权的数据库、部署、Wagtail 正式融合或其他业务范围。"
+    verification:
+      - "按任务清单执行与风险相称的静态、自动化或隔离验证；未授权项不得执行。"
+    result:
+      commits: []
+      verification: []
+      notes:
+        - "仅规划，未开始实施。"
+
+  - id: "V12-11"
+    title: "权限安全回归"
+    priority: MUST
+    status: BACKLOG
+    owner: unassigned
+    dependencies:
+      - "V12-01"
+      - "V12-04"
+      - "V12-07"
+      - "V12-10"
+    objective: "覆盖三角色、越权、停用、跨空间、直接发布和历史回归。"
+    acceptance:
+      - "必须先满足任务清单中的前置条件并保留内容受众拒绝优先。"
+      - "本任务不得扩大到未授权的数据库、部署、Wagtail 正式融合或其他业务范围。"
+    verification:
+      - "按任务清单执行与风险相称的静态、自动化或隔离验证；未授权项不得执行。"
+    result:
+      commits: []
+      verification: []
+      notes:
+        - "仅规划，未开始实施。"
+
+  - id: "V12-12"
+    title: "普通用户端回归与双端验收"
+    priority: MUST
+    status: BACKLOG
+    owner: unassigned
+    dependencies:
+      - "V12-07"
+      - "V12-08"
+      - "V12-09"
+      - "V12-10"
+      - "V12-11"
+    objective: "验证搜索、详情、媒体、反馈、服务入口与既有指标。"
+    acceptance:
+      - "必须先满足任务清单中的前置条件并保留内容受众拒绝优先。"
+      - "本任务不得扩大到未授权的数据库、部署、Wagtail 正式融合或其他业务范围。"
+    verification:
+      - "按任务清单执行与风险相称的静态、自动化或隔离验证；未授权项不得执行。"
+    result:
+      commits: []
+      verification: []
+      notes:
+        - "仅规划，未开始实施。"
+
   - id: "KB-MULTI-FORMAT-IMPORT-01"
     title: "多格式知识文档导入与统一富文本知识内容 V1.1"
     priority: MUST

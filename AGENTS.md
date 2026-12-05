@@ -5,13 +5,13 @@
 - 本项目是面向企业内部员工和 IT 运维团队的 IT 运维知识库。
 - 钉钉工作台是统一入口，提供免登身份和基础集成能力。
 - 知识库由公司独立部署和管理。
-- 第一期严格以 V1.1A 核心试点版为范围。
+- 当前需求基线为 PRD V1.2 双端简化版；V1.1A 及以前版本仅作历史参考。
 
 ## 2. 文档优先级
 
 开发前按以下顺序读取并遵循文档：
 
-1. `docs/02-PRD/产品需求文档PRD-V1.1A-钉钉集成核心试点版-优化稿.md`；
+1. `docs/02-PRD/产品需求文档PRD-V1.2-双端简化版.md`；
 2. `docs/04-Architecture/Django项目模块目录结构.md`；
 3. `docs/04-Architecture/系统架构与API接口清单.md`；
 4. `docs/05-Database/` 中的数据库模型文档与 `docs/07-ADR/` 中的架构决策；
@@ -194,6 +194,8 @@ git show -s --format=full HEAD
 
 ### 9. TASKS.yaml 更新规则
 
+任务状态兼容规则：`DONE / PASS`、`DONE / SYNCED`、`PAUSED / IN_PROGRESS HISTORY PRESERVED`、`WAITING_FOR_USER / OWNER ACCEPTANCE PENDING` 等复合值属于历史登记，必须保留并按历史证据解释，不得批量重置。新任务使用主状态字段，详细验收结论写入结果字段或报告。OPS-CR-001 的 `DONE / DOCUMENTATION CLOSED` 仅表示 V1.2 需求资料封板，不表示业务代码已实施；当前没有已授权业务开发任务，建议下一项为 V12-01，须基于新的 Git HEAD 由负责人单独授权，V12-01～V12-12 保持 `BACKLOG`。
+
 `tasks/TASKS.yaml` 建立后，任务状态必须由实际证据驱动。不得因为历史聊天声称完成就直接标记 `DONE`；至少应核对对应代码或文件、Git 记录及任务要求的测试或验证结果。文件尚未建立或当前任务未授权时不得自行创建。
 
 ### 10. CURRENT_TASK 规则
@@ -240,6 +242,11 @@ OpsAI 仓库外正式项目资料统一管理于 `D:\Desktop\OpsAI`。在当前 
 
 ## 11. 当前项目状态
 
+- V1.2 资料同步任务 `OPS-CR-001` 已由负责人确认；V1.2 PRD 是当前唯一有效产品需求基线。
+- 新版只保留管理端/普通用户端，目标业务角色为超级管理员、普通管理员、普通用户；细粒度权限矩阵和旧角色迁移仍为 TBD。
+- 取消强制审核作为发布前置；直接发布必须走受控服务并保留现有安全校验、历史审核记录、受众过滤、审计和版本保护。
+- 当前代码、测试和数据库可能仍保留 V1.1A/V1.1B 角色与审核实现；本轮只同步资料，不代表代码已经适配。
+
 - V1.1A 文档开发基线已经建立。
 - Django 单体项目骨架已初始化，`/health/live` 与 `/health/ready` 可运行并有自动化测试。
 - 电脑 B 的 Docker Desktop 4.92.0、WSL 2、Docker Engine 29.8.0 和 Docker Compose v5.5.1 已就绪；`deploy/compose.yaml` 已定义 db + web 服务，当前正式开发容器与持久卷存在并运行，但其数据库内容、实际迁移状态和真实配置仍受 8J 授权边界保护。
@@ -263,5 +270,5 @@ OpsAI 仓库外正式项目资料统一管理于 `D:\Desktop\OpsAI`。在当前 
 - 当前阶段：F02～F08 已形成 Wagtail 隔离 PoC 证据，但 Wagtail 仍未进入正式根依赖、正式 settings 或正式路由；不得把实验测试、SQLite 结果或历史成绩写成正式接入、PostgreSQL 或生产验证通过。
 - Task 10 的 10A～10E 已全部完成并同步至 GitHub、Gitee；项目负责人于 2026-10-04 完成最终人工视觉验收并确认 PASS，当前状态为 `DONE / codex`。Task 11A、11B 已完成并双端同步，负责人视觉验收与 PostgreSQL 隔离专项均 PASS，Task 11 当前为 `DONE / codex`；V1 继续限定为先经 `employee_visible_articles` 得到员工可见正式集合，再仅搜索 `current_published_version.title`、`summary` 与 `body_plaintext`，不得让草稿、全库总数或无权限内容进入搜索、排序和分页，也不得为标签、别名或搜索日志新增 Model / Migration。
 - 任务 8J 因根目录 `.env` 的内容、来源、变量完整性及 PostgreSQL 适用性尚未验证，且没有 PostgreSQL 启动、真实 migration 或持久数据访问授权，保持 `BLOCKED / unassigned`；只有项目负责人确认 `.env` 的安全来源和使用范围，并明确授权 PostgreSQL 启动、migration 状态检查、持久数据验证范围及回退边界后，才可解除阻塞。
-- 动态任务与能力状态以 `tasks/CURRENT_TASK.md` 和 `docs/PROJECT_STATE.md` 为准，不以本规则文件中的历史摘要替代。当前 `LOCAL-DEMO-DATA-01` 已完成隔离本地演示验收，但不代表生产上线；Task 12 保持 `PAUSED / IN_PROGRESS HISTORY PRESERVED`，Task 13 保持 `BACKLOG / unassigned`，8J 保持 `BLOCKED / unassigned`。当前没有已授权的业务开发任务，`LOCAL-DEMO-REVIEW-WEB-01` 是唯一下一待授权任务，未经项目负责人基于精确 HEAD 单独授权不得实施。
+- 动态任务与能力状态以 `tasks/CURRENT_TASK.md` 和 `docs/PROJECT_STATE.md` 为准，不以本规则文件中的历史摘要替代。当前 `OPS-CR-001` 资料同步已完成；V1.2 代码改造任务 `V12-01` 及后续任务均未获授权，未经项目负责人基于精确 HEAD 单独授权不得实施。
 - 规则文档不得写入密码、个人代理或机器专属临时路径。

@@ -1,22 +1,31 @@
 # OpsAI 项目当前状态
 
+## 2026-12-05：OPS-CR-001-CLOSEOUT-R2 V1.2 治理收口
+
+- PRD V1.2 已建立并指定为当前唯一有效产品需求基线；V1.1B、V1.1A 及更早版本保留为历史资料。
+- 目标产品结构为管理端/普通用户端，目标业务角色为超级管理员、普通管理员、普通用户；细粒度权限、旧角色映射和历史待审迁移仍为 TBD。
+- V1.2 取消强制审核作为发布前置，授权管理员直接发布属于新目标；当前代码仍可能保留 V1.1B 的自主发布、旧审核角色和兼容接口，尚未完成 V1.2 适配。
+- 本轮只修改资料和任务元数据，未修改业务代码、测试、迁移、部署、`.env`、数据库或第三方源码。
+- 仓库外独立 Python 3.13.13 + PyYAML 6.0.3 已实际安全解析 `tasks/TASKS.yaml`：63 个任务、重复映射键/重复 ID/缺失依赖/自依赖/循环均未发现；V12-01～V12-12 均为 BACKLOG，Task 14 保持 PAUSED。
+- V1.1B 历史负责人验收记录保留为 8 项通过、5 项失败、6 项待验；未提供逐项复现细节，S05-P1-01 不再按旧角色语义实施，仍有效的验收要求由 V12 后续任务承接。
+
 本文档回答“项目现在做到哪里、哪些能力已经正式接入、哪些仍是隔离实验、当前有哪些阻塞和验证证据”。长期项目定位、产品范围和技术路线见 `docs/PROJECT.md`；强制开发规则见根目录 `AGENTS.md`。
 
 ## 1. 状态快照
 
 | 项目 | 当前状态 |
 | --- | --- |
-| 快照日期 | 2026-12-01 |
+| 快照日期 | 2026-12-05 |
 | 当前工作区 | `D:\Desktop\OpsAI\AI-OpsAI-IT-fusion-integration-01` |
 | 当前分支 | `fusion/wagtail-poc` |
-| 本轮开工基线 HEAD | `b1b392a2019abea4fcdcf9c01e89712b23c2fb12`（S05） |
-| 远端实时核验 | GitHub 与 Gitee 的 `fusion/wagtail-poc` 均为 `894483ab1fd60ce72e8225d08a58a54586d9a80e`；Task 14A 开工前本地工作区干净，本轮不 Push |
-| 当前阶段 | V1.1B 双端化与知识自主发布专项 `IN_PROGRESS / codex`；Task 14 已暂停 |
+| 本轮开工基线 HEAD | `425e6f1df215254f514b454e1845f7c23997f783`（OPS-CR-001-CLOSE） |
+| 最近远端证据 | 历史记录为 GitHub 与 Gitee 的 `fusion/wagtail-poc` 均曾指向 `894483ab1fd60ce72e8225d08a58a54586d9a80e`；本轮未查询或 Push 远端 |
+| 当前阶段 | `OPS-CR-001` V1.2 资料同步 `DONE / DOCUMENTATION SYNC`；V1.2 代码适配尚未授权 |
 | 正式技术主体 | Python 3.13 + Django 5.2 LTS 模块化单体 |
 | Wagtail 状态 | 融合方向已确认，F02～F08 已形成隔离 PoC 证据，尚未进入正式根依赖、正式 settings 或正式路由 |
 | 电脑 B 环境 | Python、正式项目依赖、WSL 2、Docker Desktop、Docker Engine 和 Docker Compose 已恢复；根目录 `.env` 存在、被 Git 忽略且未跟踪，内容与适用性未验证 |
 | 最近完成开发 | `KB-MULTI-FORMAT-IMPORT-01`，`DONE`；实现提交 `4589dbd` 已在正式分支历史中 |
-| 当前开发任务 | `OPSAI-TWO-PORTAL-SIMPLIFICATION-01`；允许 S01～S05，禁止真实环境操作 |
+| 当前开发任务 | `OPS-CR-001-CLOSEOUT-R2` 已完成；当前没有获授权业务任务，V12-01～V12-12 均未授权 |
 | Task 10 功能 | PASS |
 | Task 10 安全 | PASS |
 | Task 10 视觉 | PASS |
@@ -26,7 +35,7 @@
 | Task 12E 真实浏览器验收 | `PASS_WITH_VISUAL_FINDINGS`；P0/P1/P2 均为 0，P3 为 2 |
 | 当前业务主线 | 本地演示数据、Service 闭环和审核 Web 已实现；Task 12 与 Task 13 已按 Django V1 范围完成正式证据收口为 DONE |
 | Task 13 代码现状 | 六个既有提交及 13-08 修复保留；四项原始验收标准均有可追溯证据，Task 13 已为 DONE；历史 13-07 FAILED/BLOCKED 不被改写 |
-| 当前交接状态 | 无真实 Agent 切换；S05 技术验收已完成，等待负责人按验收手册完成操作验收 |
+| 当前交接状态 | OPS-CR-001-CLOSEOUT-R2 治理资料已验证并准备本地提交；提交后等待负责人基于新 HEAD 单独授权下一项任务 |
 
 ### 2026-12-01：V1.1B S05 双端联合技术验收
 

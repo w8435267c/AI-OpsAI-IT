@@ -1,6 +1,8 @@
 # OpsAI Current Task
 
-> 当前唯一获授权任务：`OPSAI-TWO-PORTAL-SIMPLIFICATION-01`「OpsAI 双端化与知识自主发布改造」，状态为 `VERIFY / OWNER ACCEPTANCE PENDING`。V1.1B 已由负责人正式批准，允许开展 S01～S05；Task 14 暂停，14A 历史成果保留，Task 14B 不得自动启动。Task 12、Task 13 均为 `DONE`。
+> `OPS-CR-001`「V1.2 双端简化版需求变更与全项目资料同步」已完成并封板。当前没有获授权的业务开发任务；不得实施 V1.2 业务代码、测试、迁移、数据库、部署或权限改造。下一项仅建议为 `V12-01`，须负责人基于本次治理提交后的精确 HEAD 单独授权。
+
+> 历史任务 `OPSAI-TWO-PORTAL-SIMPLIFICATION-01` 的 S01～S05 证据继续保留；S05-P1-01 停止在历史验收失败承接状态，不按旧角色语义继续实施。V1.2 代码改造尚未授权。
 
 ## S05 双端联合技术验收（2026-12-01）
 

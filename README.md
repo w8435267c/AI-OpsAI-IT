@@ -6,12 +6,14 @@
 
 ## 当前开发基线
 
-- 当前正式开发基线：PRD V1.1A（钉钉集成核心试点版）。
-- 历史参考版本：PRD V1.1，不作为当前开发范围的判定依据。
-- 当前阶段：`LOCAL-DEMO-DATA-01` 已完成隔离本地演示环境和第一篇演示知识的业务闭环验收；Task 12 主任务保持 `PAUSED / IN_PROGRESS HISTORY PRESERVED`，Task 13 保持 `BACKLOG / unassigned`。
-- 当前没有已授权的业务开发任务；`LOCAL-DEMO-REVIEW-WEB-01`（审核 Web 页面与本地演示审核闭环）是唯一下一待授权任务，实施权限为 `NOT GRANTED`。动态任务状态以 `tasks/CURRENT_TASK.md` 和 `docs/PROJECT_STATE.md` 为准；远端同步状态必须实时核验，不以本文档中的历史提交哈希代替。
+> 当前有效任务口径（2026-12-05）：OPS-CR-001 需求资料阶段已封板；当前没有已授权的业务开发任务，建议下一项为 `V12-01`，须由负责人基于新的 Git HEAD 单独授权；V12-01～V12-12 均保持 `BACKLOG`。更早的本地演示任务记录仅作历史证据。
 
-需求、架构或实现说明发生冲突时，应以 V1.1A PRD 和架构文档为准，并在继续开发前报告冲突。
+- 当前正式需求基线：PRD V1.2（双端简化版）。
+- PRD V1.1B、V1.1A 及更早版本：历史参考，不作为当前需求判定依据。
+- 当前阶段：`LOCAL-DEMO-DATA-01` 已完成隔离本地演示环境和第一篇演示知识的业务闭环验收；Task 12 主任务保持 `PAUSED / IN_PROGRESS HISTORY PRESERVED`，Task 13 保持 `BACKLOG / unassigned`。
+- 当前任务为 `OPS-CR-001` 资料同步；V1.2 代码改造尚未开始。动态任务状态以 `tasks/CURRENT_TASK.md` 和 `docs/PROJECT_STATE.md` 为准；远端同步状态必须实时核验，不以本文档中的历史提交哈希代替。
+
+需求、架构或实现说明发生冲突时，应以 V1.2 PRD、ADR-0007 和架构文档为准，并报告代码仍基于旧版本的差异。
 
 ## 当前范围
 
@@ -138,7 +140,7 @@ docker compose --env-file .env -f deploy/compose.yaml down
 
 ### 系统角色与本地模拟登录（仅限本地开发）
 
-系统操作角色使用 Django `Group`/`Permission` 实现（与内容受众 `UserGroup` 严格分离），共四类：普通员工、知识编辑员、知识审核员、知识库管理员。
+V1.2 目标系统操作角色为超级管理员、普通管理员和普通用户；系统操作角色使用 Django `Group`/`Permission` 的具体映射仍待确认，并与内容受众 `UserGroup` 严格分离。当前代码中的旧角色和本地模拟身份仅是 V1.1B 历史实现事实，尚未完成 V1.2 迁移。
 
 同步系统角色（幂等，可重复执行）：
 
@@ -171,7 +173,10 @@ docker compose --env-file .env -f deploy/compose.yaml exec -T web python manage.
 
 ## 文档导航
 
-- [V1.1A 当前开发基线 PRD](docs/02-PRD/产品需求文档PRD-V1.1A-钉钉集成核心试点版-优化稿.md)
+- [V1.2 当前有效 PRD](docs/02-PRD/产品需求文档PRD-V1.2-双端简化版.md)
+- [V1.2 需求变更记录](docs/02-PRD/OpsAI-V1.2需求变更记录.md)
+- [V1.2 资料版本索引](docs/02-PRD/OpsAI项目资料版本索引.md)
+- [V1.1A 历史 PRD](docs/02-PRD/产品需求文档PRD-V1.1A-钉钉集成核心试点版-优化稿.md)
 - [V1.1 历史参考 PRD](docs/02-PRD/产品需求文档PRD-V1.1-钉钉集成版.md)
 - [Django 项目模块目录结构](docs/04-Architecture/Django项目模块目录结构.md)
 - [系统架构与 API 接口清单](docs/04-Architecture/系统架构与API接口清单.md)
@@ -210,6 +215,6 @@ Task 13 当前正式状态为 `BACKLOG / unassigned`。以下六个提交由负�
 
 Task 13 尚未完成 PostgreSQL 持久数据兼容预检、审核 HTTP/UI、Outbox Worker/通知及负责人独立整体验收。`apps/workflow/tests/test_pg_concurrency.py` 已由单文件 Commit `a066b8e158d53770b2f9dab5e2c7e70c87817975` 正式纳入 Git；已归档版本 SHA-256 为 `4C994737B880CDFE1E75391B99C601F94D702F149B4EFBBEB6AC9C500260854A`，其 14/14 PASS 属于此前隔离复验证据，不等于 Task 13 整体完成。
 
-`LOCAL-DEMO-DATA-01` 已通过独立 Compose、独立数据库和正式 Service 编排完成本地演示验收，包括创建、保存、提交、独立审核、批准发布、员工搜索和详情访问；该结果只证明隔离本地演示能力，不代表生产上线。审核动作目前仍由受控命令调用既有 Service 完成，审核 Web 页面尚未实现，后续只能在 `LOCAL-DEMO-REVIEW-WEB-01` 获得精确 HEAD 独立授权后开发。
+`LOCAL-DEMO-DATA-01` 已通过独立 Compose、独立数据库和正式 Service 编排完成本地演示验收，包括创建、保存、提交、独立审核、批准发布、员工搜索和详情访问；该结果只证明隔离本地演示能力，不代表生产上线。该演示及 `LOCAL-DEMO-REVIEW-WEB-01` 记录属于历史证据；OPS-CR-001 资料已封板，后续建议转入 V12-01，但必须基于新的 Git HEAD 获得负责人单独授权。
 
 当前迁移文件包括 `accounts.0001`～`0002`、`knowledge.0001`～`0006`、`audit.0001` 与 `workflow.0001`。文件存在不代表当前持久数据库已应用；本轮未连接 PostgreSQL、未执行迁移，也未读取真实 `.env`。
