@@ -11,7 +11,7 @@
 - 当前正式需求基线：PRD V1.2（双端简化版）。
 - PRD V1.1B、V1.1A 及更早版本：历史参考，不作为当前需求判定依据。
 - 当前阶段：`LOCAL-DEMO-DATA-01` 已完成隔离本地演示环境和第一篇演示知识的业务闭环验收；Task 12 主任务保持 `PAUSED / IN_PROGRESS HISTORY PRESERVED`，Task 13 保持 `BACKLOG / unassigned`。
-- 当前任务为 `OPS-CR-001` 资料同步；V1.2 代码改造尚未开始。动态任务状态以 `tasks/CURRENT_TASK.md` 和 `docs/PROJECT_STATE.md` 为准；远端同步状态必须实时核验，不以本文档中的历史提交哈希代替。
+- OPS-CR-001 需求资料阶段已封板；当前无获授权业务开发任务，V12-01 为建议下一项任务，必须由负责人基于精确 HEAD 单独授权。动态任务状态以 `tasks/CURRENT_TASK.md` 和 `docs/PROJECT_STATE.md` 为准；远端同步状态必须实时核验，不以本文档中的历史提交哈希代替。
 
 需求、架构或实现说明发生冲突时，应以 V1.2 PRD、ADR-0007 和架构文档为准，并报告代码仍基于旧版本的差异。
 
