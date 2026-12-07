@@ -372,3 +372,15 @@ DATA-01、审核 Web E2E 与多格式导入均已有各自独立证据；当前�
 - V12-01A 调查、V12-01B 16 项决策和 V12-01C 契约已通过负责人最终设计验收，V12-01 标记为 `DONE`；该状态仅表示权限设计完成，不表示业务代码已适配。V12-02～V12-12 继续保持原有未授权状态。
 - 以 `47c192f0832853ed7baec8c1eabbe3d263851ab9` 作为本轮候选开发基线；其父提交为 `66c55f8ac02f2883ea13d2bde52103a8e8b826cc`，差异仅为文档/任务治理提交。工作区三个 `apps/accounts` 既有修改和项目级未跟踪 `.agents/` 均未触碰。
 - 当前没有已授权业务实施任务；下一项仅建议 V12-02“旧角色兼容与迁移方案”，必须由负责人基于本次新 HEAD 单独授权。未执行业务代码、测试、迁移、数据库、Docker、真实 `.env` 或权限同步命令。
+# V12-03A 授权安全基础（2026-12-06，进行中）
+
+## 2026-12-07：V12-03A 最终验证完成
+
+- 历史 ArticleVersion PostgreSQL CAS 缺陷已独立修复并提交 `2aba4c739591f2287076f5499812677e0689d0a7`；修复以文章与当前草稿行锁事务取代跨表 `QuerySet.update()` 子查询 CAS，真实 PostgreSQL 并发复现由 RED 变为 GREEN。
+- 最终候选在专用合成 PostgreSQL 上完成产品授权/Admin/可信时间矩阵 `36 passed`，正式 `apps` 回归 `970 passed, 737 subtests passed`；PG01--PG30 的角色、范围、最后长期超级管理员、审计失败回滚与入口防绕过证据已登记于 V12-03A 验收报告。
+- V12-03A 为 `DONE / AUTHORIZATION FOUNDATION VERIFIED`；V12-03 主任务仍为 `IN_PROGRESS`，V12-03B 未获授权。未读取真实 `.env`、未操作真实数据库或其他 Worktree，也未 Push。
+
+- 负责人已授权 `V12-03` 从 `BACKLOG` 变更为 `IN_PROGRESS`；当前仅完成其内部阶段 V12-03A 的模型、迁移、受控授权服务、Admin 防旁路及基础测试实现，尚未创建本地提交或推送。
+- 关键安全契约为：有效产品 `SUPER_ADMIN` 加显式直接 Permission 才能执行高风险写入；任一受支持的授权变更后保留至少一名长期合格超级管理员。技术数据库管理员的直接 SQL 操作属于明确的基础设施信任边界，不构成业务入口。
+- 当前阻塞：已恢复独立合成 PostgreSQL，且 PG11/PG13 双连接锁等待到期复验与 PostgreSQL 授权专项 `32 passed` 已通过。A/B 对照显示旧基线和候选均出现相同 16 项失败；其中 15 项为 PostgreSQL 测试夹具在 TestCase 事务内重复关闭已消费 FileResponse 所致，已最小修复。最终候选 PostgreSQL `apps` 回归现为 `965 passed, 1 failed, 737 subtests passed`；余下文章版本 CAS 并发失败在旧基线同样复现，尚未获独立知识业务修复授权。真实扫描私有媒体旧库升级已通过：旧业务 Service 实际生成 clean 媒体、ReviewRecord、SelfPublishRecord、Outbox 与 Audit，候选迁移后 SHA-256、媒体关联、版本指针和受众 200/404 拒绝优先边界均保持且无自动产品角色授予。PG01～PG30 完整矩阵仍未完成；因此不能宣称 V12-03A 验收通过或创建提交。
+- 最终候选快照 SQLite 应用回归（排除三份受保护的 V12-03B 候选账户文件）：`938 passed, 28 skipped, 737 subtests passed`；其中新增的 2 项 PostgreSQL 专属可信时间测试在 SQLite 下按设计跳过。独立 PostgreSQL 空库迁移与 Django check 通过，任务 YAML 已由 PyYAML 6.0.3 实际解析，63 项任务依赖无环。

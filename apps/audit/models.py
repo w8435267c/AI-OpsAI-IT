@@ -16,6 +16,10 @@ class AuditEventType(models.TextChoices):
     SELF_PUBLISHED = "self_published", _("知识管理员自主发布")
     MEDIA_UPLOADED = "media_uploaded", _("上传知识媒体")
     MEDIA_DOWNLOADED = "media_downloaded", _("下载知识附件")
+    PRODUCT_ROLE_GRANTED = "product_role_granted", _("授予产品角色")
+    PRODUCT_ROLE_REVOKED = "product_role_revoked", _("撤销产品角色")
+    MANAGEMENT_SCOPE_GRANTED = "management_scope_granted", _("授予管理空间范围")
+    MANAGEMENT_SCOPE_REVOKED = "management_scope_revoked", _("撤销管理空间范围")
 
 
 class AuditEvent(models.Model):

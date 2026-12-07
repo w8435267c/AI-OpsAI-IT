@@ -1,5 +1,7 @@
 # OpsAI AI Handoff
 
+> 2026-12-07：V12-03A 已完成最终收口。历史 PostgreSQL CAS/媒体回归修复为独立提交 `2aba4c739591f2287076f5499812677e0689d0a7`；最终合成 PostgreSQL 授权矩阵 36 passed、正式 apps 回归 970 passed/737 subtests passed。V12-03A 状态为 `DONE / AUTHORIZATION FOUNDATION VERIFIED`，V12-03 仍为 `IN_PROGRESS`；不得启动 V12-03B，须等负责人基于新 HEAD 授权。三个候选账户文件与 `.agents/` 保持未提交且未触碰，未操作真实 `.env`、真实数据库或其他 Worktree。
+
 > 2026-12-05 更新：V12-02 已完成旧角色兼容、迁移预览及安全回滚设计，状态为 `DONE / MIGRATION DESIGN PASS`。设计文件为 `docs/06-Process/V12-02-旧角色兼容与迁移回滚方案.md`；未实施业务代码、真实迁移、数据库或账号权限变更。当前没有已授权实施任务，下一项仅建议 V12-03，必须基于本次收口后的精确 HEAD 单独授权。
 
 > 2026-12-05 更新：`OPS-CR-001-CLOSEOUT-R2` 已完成，当前资料状态为 `DONE / DOCUMENTATION CLOSED`。V12-01A 调查、V12-01B 16 项历史记录与 D01～D09 正式裁决、V12-01C 权限矩阵与实施契约已完成最终设计验收，V12-01 状态为 `DONE / DESIGN APPROVED`；仅完成权限设计，未实施业务代码。当前没有已授权业务实施任务，下一项仅建议 V12-02，必须由负责人基于本次收口后的精确 HEAD 单独授权。新 Agent 必须以 PRD V1.2 为唯一有效需求基线；V1.1B/V1.1A 仅作历史参考。V1.2 代码适配尚未完成，不得把当前旧角色、审核实现或隔离验收证据描述为新版完成。
@@ -341,3 +343,23 @@ Task 10 最终验证为页面专项 `30 passed`、knowledge `310 passed`、正�
 - 验收：连续三次手工保存、刷新恢复、含图表历史恢复、双标签 CAS、员工正式发布内容与私有草稿媒体隔离，以及 1280×720、390×844 核心交互通过；没有新 P0/P1。截图与操作记录见 `docs/06-Process/Task12-安全隔离测试与最终验收-2026-11-29.md`。
 - 本段记录补验结束时的历史状态：Task 12 当时为 `VERIFY / OWNER ACCEPTANCE PENDING`。负责人随后于 2026-11-29 最终验收 PASS，当前为 `DONE`；Task 13、Task 14、`WAGTAIL-FORMAL-INTEGRATION-01` 不启动，状态和依赖不变。
 - 保留限制：真实持久 PostgreSQL / 8J 未获授权，根目录 pytest 的历史 Wagtail PoC 误收集仍存在；18027 不属于本轮隔离验收环境。
+# V12-03A-R5 补充验收交接（2026-12-06）
+
+## V12-03A-R5-ENV-RECOVERY（2026-12-06，未收口）
+
+- 新建的合成 PostgreSQL 验收资源为 `opsai-v12-03a-r5-final-postgres`，仅绑定 `127.0.0.1:15444`；凭据以仓库外当前 Windows 用户 DPAPI 保护，未读取真实 `.env`、旧容器凭据或持久数据库。
+- 已修正可信时间顺序：治理锁、用户/角色及必要空间锁完成后，以独立数据库语句取得 `Now()`。PostgreSQL 双连接 PG11（操作者到期）和 PG13（目标管理员到期）实际锁等待复验通过；授权专项共 `32 passed`。
+- 最终候选快照 SQLite `apps` 回归通过：`938 passed, 28 skipped, 737 subtests passed`。PostgreSQL 完整 `apps` 回归为 `953 passed, 16 failed, 726 subtests passed`；失败为范围外的知识历史/媒体数据库连接关闭与文章版本 CAS 并发问题，禁止在 V12-03A 中顺手修复。
+- 尚未完成：真实扫描私有媒体通过旧正式业务流程关联至历史版本的升级验证；PG01–PG30 中除已有服务/约束和 PG11/PG13 外的完整并发矩阵；因此不得提交、不得启动 V12-03B。YAML 已实际安全解析：63 项任务、依赖引用完整、无自依赖/循环，`V12-03=IN_PROGRESS`。
+
+### 回归归因更新
+
+- A/B 使用独立 PostgreSQL 数据库执行同一 16 项失败集合，旧基线和候选均为 `16 failed, 4 passed, 5 subtests passed`，确认不是 V12-03A 特有回归。
+- 两个 FileResponse 测试夹具在 Django test client 已消费响应后再次调用 `response.close()`；这会在 PostgreSQL TestCase 事务内二次触发 `request_finished`。改为仅关闭资源闭包后，知识历史和媒体专项恢复通过。
+- 最终候选 PostgreSQL `apps` 回归为 `965 passed, 1 failed, 737 subtests passed`。唯一余项为 `ArticleVersionPostgreSQLConcurrencyTests.test_two_autosaves_with_same_token_have_one_winner`，A/B 均复现“双请求均 DRAFT_CONFLICT”，需独立知识 CAS 缺陷裁决或修复授权。
+
+- 当前分支/基线：`fusion/wagtail-poc`，开工 HEAD `43c44aa7ade443ee6050eef5f43fdef15e862724`。V12-03 已按负责人补充授权登记为 `IN_PROGRESS`；V12-03A 为内部阶段，不新增 YAML 任务 ID。
+- 已完成：以数据库同语句 `Now()` 取得治理锁后的可信时间；通用 User Admin 只读高风险授权字段并禁止硬删除用户；专项测试 `30 passed`，最终源码的排除候选文件应用回归 `938 passed, 26 skipped, 737 subtests passed`，测试 settings 下 `manage.py check` 与 `makemigrations --check --dry-run` 通过。
+- 已完成旧库升级：旧 `43c44aa` 业务 Service 实际生成独立 ClamAV `clean` 私有媒体、审核发布和自主再发布事实；候选迁移后 SHA-256、正式媒体关联、正式/工作版本指针、Review/SelfPublish/Outbox/Audit、受众 200/404 拒绝优先均保持，且未自动生成产品角色授予。证据为仓库外 `v12-03a-r5-final-02\media-upgrade-validation-r7.log`。
+- 未完成且不得提交：PG01–PG30 实际 PostgreSQL 完整矩阵、最终 YAML 复验与独立 Commit。完整 PostgreSQL `apps` 回归仍有一个已 A/B 证实的旧知识 CAS 并发失败，需负责人独立裁决或修复授权；不得将其降级为通过。隔离 PostgreSQL 容器仍运行，但不得读取真实 `.env`、容器秘密或猜测凭据。
+- 保护不变：`apps/accounts/views.py`、`apps/accounts/tests/test_dev_login.py`、`apps/accounts/tests/test_employee_login.py` 及 `.agents/` 未修改、未暂存；不得启动 V12-03B、Push 或触碰其他 Worktree。

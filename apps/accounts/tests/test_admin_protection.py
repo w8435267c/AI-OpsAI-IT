@@ -120,6 +120,38 @@ class UserAdminProtectionTests(TestCase):
         self.victim.refresh_from_db()
         self.assertEqual(self.victim.display_name, "后台维护的新名字")
 
+    def test_technical_superuser_cannot_bypass_product_authorization_inputs(self):
+        superuser = User.objects.create_superuser(username="ops_root_guard", password="RootPw2026")
+        client = Client()
+        client.force_login(superuser)
+        permission = Permission.objects.get(
+            content_type__app_label="accounts", codename="grant_product_role"
+        )
+        data = build_change_post_data(UserAdmin(User, admin.site), superuser, self.victim)
+        data.update(
+            {
+                "user_permissions": [permission.pk],
+                "is_active": "",
+                "account_status": "disabled",
+            }
+        )
+        response = client.post(self._change_url(self.victim), data)
+        self.assertEqual(response.status_code, 302)
+        self.victim.refresh_from_db()
+        self.assertTrue(self.victim.is_active)
+        self.assertEqual(self.victim.account_status, "active")
+        self.assertFalse(self.victim.user_permissions.filter(pk=permission.pk).exists())
+
+    def test_technical_superuser_cannot_delete_product_authorization_subject(self):
+        superuser = User.objects.create_superuser(username="ops_root_delete", password="RootPw2026")
+        client = Client()
+        client.force_login(superuser)
+
+        response = client.post(f"/admin/accounts/user/{self.victim.pk}/delete/", {"post": "yes"})
+
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(User.objects.filter(pk=self.victim.pk).exists())
+
 
 @override_settings(DEBUG=True, DEV_LOGIN_ENABLED=True)
 class GroupAdminProtectionTests(TestCase):

@@ -11,6 +11,7 @@ from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.db.models import Q
+from django.db.models.functions import Now
 from django.utils.translation import gettext_lazy as _
 
 
@@ -18,6 +19,91 @@ class AccountStatus(models.TextChoices):
     ACTIVE = "active", _("正常")
     DISABLED = "disabled", _("已禁用")
     DEPARTED = "departed", _("已离职")
+
+
+class ProductRoleCode(models.TextChoices):
+    """V1.2 产品管理资格；与旧 Django Group 和技术标志严格分离。"""
+
+    USER = "user", _("普通用户")
+    NORMAL_ADMIN = "normal_admin", _("普通管理员")
+    SUPER_ADMIN = "super_admin", _("超级管理员")
+
+
+class ProductRoleGrant(models.Model):
+    """可审计、可撤销的产品角色授予事实；普通用户无需记录。"""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="product_role_grants"
+    )
+    role_code = models.CharField(max_length=32, choices=ProductRoleCode.choices)
+    effective_at = models.DateTimeField()
+    expires_at = models.DateTimeField(null=True, blank=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+    granted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="granted_product_role_grants",
+    )
+    revoked_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="revoked_product_role_grants",
+    )
+    reason = models.CharField(max_length=500)
+    source_kind = models.CharField(max_length=32, default="manual")
+    source_reference = models.CharField(max_length=128, blank=True, default="")
+    version = models.PositiveIntegerField(default=1)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "accounts_product_role_grant"
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(role_code__in=("normal_admin", "super_admin")),
+                name="accounts_prg_managed_role_only",
+            ),
+            models.CheckConstraint(
+                condition=Q(expires_at__isnull=True) | Q(expires_at__gt=models.F("effective_at")),
+                name="accounts_prg_expiry_after_effective",
+            ),
+        ]
+        indexes = [models.Index(fields=("user", "role_code"), name="accounts_prg_user_role_idx")]
+        permissions = (
+            ("grant_product_role", "Can grant product role"),
+            ("revoke_product_role", "Can revoke product role"),
+            ("grant_knowledge_space_scope", "Can grant knowledge space scope"),
+            ("revoke_knowledge_space_scope", "Can revoke knowledge space scope"),
+        )
+
+
+class AuthorizationGovernanceLock(models.Model):
+    """单例治理锁：串行化所有会改变合格长期超级管理员数量的受控操作。"""
+
+    key = models.CharField(max_length=32, unique=True, default="product-authorization")
+
+    class Meta:
+        db_table = "accounts_authorization_governance_lock"
+
+    @classmethod
+    def locked(cls):
+        # Test database flushes and fresh logical tenants do not retain migration
+        # seed rows; recreate the singleton before taking its row lock.
+        cls.objects.get_or_create(key="product-authorization")
+        return cls.objects.select_for_update().get(key="product-authorization")
+
+    @classmethod
+    def current_database_time(cls):
+        """在必要锁已取得后，以独立语句读取数据库的当前时间。"""
+        return (
+            cls.objects.annotate(_authorization_current_time=Now())
+            .values_list("_authorization_current_time", flat=True)
+            .get(key="product-authorization")
+        )
 
 
 class User(AbstractUser):

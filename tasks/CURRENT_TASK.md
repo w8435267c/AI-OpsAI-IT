@@ -1,5 +1,7 @@
 # OpsAI Current Task
 
+> 当前唯一授权任务：`V12-03` 的内部阶段 `V12-03A`（产品角色与时效空间授权安全基础）已完成收口：状态为 `DONE / AUTHORIZATION FOUNDATION VERIFIED`。历史 PostgreSQL CAS/媒体修复已独立提交 `2aba4c739591f2287076f5499812677e0689d0a7`；最终合成 PostgreSQL 授权矩阵为 36 passed，正式 `apps` 回归为 970 passed、737 subtests passed。旧库真实扫描私有媒体升级证据仍有效，版本指针、Review/SelfPublish/Outbox/Audit、SHA-256 与 200/404 受众边界均保持。`V12-03` 继续为 `IN_PROGRESS`；不得启动 `V12-03B`，须等待负责人基于本次新 HEAD 单独授权。
+
 > `V12-02`「V1.2 旧角色兼容、迁移预览及安全回滚设计」已完成，状态为 `DONE / MIGRATION DESIGN PASS`。仅完成设计与仓库外纯合成规则验证，未实施业务代码、真实迁移、数据库或账号权限变更。当前没有已授权的业务实施任务；下一项仅建议 V12-03，必须由负责人基于本次收口后的精确 HEAD 单独授权。
 
 > 契约文件：`docs/06-Process/V12-01-双端三角色权限矩阵与实施契约.md`。以下 S01～S05 及其“当前/下一步”措辞均为历史记录，不能视作当前有效授权；S05-P1-01 停止在历史验收失败承接状态，不按旧角色语义继续实施。

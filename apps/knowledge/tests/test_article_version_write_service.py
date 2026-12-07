@@ -337,25 +337,25 @@ class ArticleVersionWriteServiceTests(TestCase):
             before,
         )
 
-    def test_autosave_uses_cas_update_without_pessimistic_lock(self):
-        original_update = QuerySet.update
-        version_update_calls = []
+    def test_autosave_locks_article_and_draft_before_writing(self):
+        original_select_for_update = QuerySet.select_for_update
+        locked_models = []
 
-        def recording_update(queryset, **kwargs):
-            if queryset.model is ArticleVersion:
-                version_update_calls.append(kwargs)
-            return original_update(queryset, **kwargs)
+        def recording_select_for_update(queryset, **kwargs):
+            locked_models.append(queryset.model)
+            return original_select_for_update(queryset, **kwargs)
 
-        with (
-            mock.patch.object(QuerySet, "select_for_update", side_effect=AssertionError),
-            mock.patch.object(QuerySet, "update", autospec=True, side_effect=recording_update),
+        with mock.patch.object(
+            QuerySet,
+            "select_for_update",
+            autospec=True,
+            side_effect=recording_select_for_update,
         ):
             result = autosave_draft(**self.autosave_kwargs())
 
         self.assertEqual(result.lock_version, 2)
-        self.assertEqual(len(version_update_calls), 1)
-        self.assertIn("lock_version", version_update_calls[0])
-        self.assertIn("updated_at", version_update_calls[0])
+        self.assertIn(Article, locked_models)
+        self.assertIn(ArticleVersion, locked_models)
 
     def test_all_non_draft_states_are_immutable(self):
         statuses = (
@@ -538,8 +538,8 @@ class ArticleVersionWriteServiceTests(TestCase):
 
     def test_database_failure_uses_safe_public_error(self):
         with mock.patch.object(
-            QuerySet,
-            "update",
+            ArticleVersion,
+            "save",
             side_effect=DatabaseError("secret SQL sqlite constraint detail"),
         ):
             error = self.assert_write_error("DATABASE_WRITE_FAILED")

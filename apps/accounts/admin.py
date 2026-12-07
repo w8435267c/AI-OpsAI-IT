@@ -98,7 +98,21 @@ class UserAdmin(DjangoUserAdmin):
         return request.user.is_superuser
 
     def has_delete_permission(self, request, obj=None):
-        return request.user.is_superuser
+        # 账号采用禁用而非硬删除。即使技术超级用户也不得通过通用 Admin
+        # 绕过产品授权服务，删除最后一名合格产品超级管理员。
+        return False
+
+    def get_readonly_fields(self, request, obj=None):
+        """技术超级用户也不得通过通用 Admin 绕过产品授权治理服务。"""
+        return (
+            *super().get_readonly_fields(request, obj),
+            "is_active",
+            "is_staff",
+            "is_superuser",
+            "groups",
+            "user_permissions",
+            "account_status",
+        )
 
 
 # 保护系统操作角色 Group：注销 Django 内置 GroupAdmin（其 change_group

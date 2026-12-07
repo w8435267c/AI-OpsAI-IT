@@ -283,6 +283,28 @@ class KnowledgeManagerSpaceScope(models.Model):
     is_active = models.BooleanField(
         _("是否有效"), default=True, db_comment="软停用后立即拒绝自主发布。"
     )
+    effective_at = models.DateTimeField(_("生效时间"), null=True, blank=True)
+    expires_at = models.DateTimeField(_("失效时间"), null=True, blank=True)
+    revoked_at = models.DateTimeField(_("撤销时间"), null=True, blank=True)
+    granted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="granted_knowledge_manager_scopes",
+        verbose_name=_("授权人"),
+    )
+    revoked_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="revoked_knowledge_manager_scopes",
+        verbose_name=_("撤销人"),
+    )
+    grant_reason = models.CharField(_("授权原因"), max_length=500, blank=True, default="")
+    source_reference = models.CharField(_("授权来源"), max_length=128, blank=True, default="")
+    version = models.PositiveIntegerField(_("变更版本"), default=1)
     created_at = models.DateTimeField(_("创建时间"), auto_now_add=True)
     updated_at = models.DateTimeField(_("更新时间"), auto_now=True)
 
@@ -298,6 +320,14 @@ class KnowledgeManagerSpaceScope(models.Model):
         constraints = [
             models.UniqueConstraint(
                 fields=("manager", "space"), name="kb_mgr_scope_manager_space_uniq"
+            ),
+            models.CheckConstraint(
+                condition=(
+                    Q(expires_at__isnull=True)
+                    | Q(effective_at__isnull=True)
+                    | Q(expires_at__gt=models.F("effective_at"))
+                ),
+                name="kb_mgr_scope_expiry_after_effective",
             ),
         ]
 
