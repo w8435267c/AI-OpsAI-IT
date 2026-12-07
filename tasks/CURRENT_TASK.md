@@ -1,6 +1,6 @@
 # OpsAI Current Task
 
-> 当前唯一授权任务：`V12-03` 的内部阶段 `V12-03B`（统一登录与管理端整合）已完成验收和独立本地提交。统一登录、三角色入口、显式 Permission + 有效空间 Scope、管理端与普通用户端隔离、导入/媒体/审核/版本链回归以及桌面/390×844 Edge 浏览器验收均已完成。最终合成回归为 SQLite `1009 passed, 36 skipped, 740 subtests passed`，PostgreSQL `1045 passed, 740 subtests passed`。`V12-03` 仍为 `IN_PROGRESS`；当前没有获授权的后继实现任务，必须等待负责人基于本阶段新 HEAD 单独授权 `V12-03C`。不得自行启动 V12-03C、Push 或修改其他 Worktree。
+> 当前唯一授权任务：`V12-03C`（双端联合技术验收与负责人操作验收准备）已完成技术收口，等待负责人按验收手册操作并作出结论。`V12-03B` 的实现提交为 `eede86f4a6952315dcc96dc1410719fe5820cd25`。本阶段只核验和收口原始 B01--B18，未新增业务功能；验收仅使用专用合成 PostgreSQL、私有媒体、专用 ClamAV、loopback `http://127.0.0.1:18015/` 和真实 Edge。`V12-03` 已转为 `VERIFY / OWNER ACCEPTANCE PENDING`，不得标记 DONE、不得启动 V12-04 或 Push。
 
 > 当前唯一授权任务：`V12-03` 的内部阶段 `V12-03A`（产品角色与时效空间授权安全基础）已完成收口：状态为 `DONE / AUTHORIZATION FOUNDATION VERIFIED`。`c35d153` 的提前收口描述已在本轮以 PG27--PG30 专属 PostgreSQL 补验纠正；补验模块 `10 passed`。历史 PostgreSQL CAS/媒体修复已独立提交 `2aba4c739591f2287076f5499812677e0689d0a7`；最终合成 PostgreSQL 授权矩阵为 36 passed，正式 `apps` 回归为 970 passed、737 subtests passed。旧库真实扫描私有媒体升级证据仍有效。`V12-03` 继续为 `IN_PROGRESS`；不得启动 `V12-03B`，须等待负责人基于本次新 HEAD 单独授权。
 

@@ -1,5 +1,7 @@
 # OpsAI AI Handoff
 
+> 2026-12-07：V12-03C 已完成双端联合技术验收与负责人操作验收准备，当前主任务为 `VERIFY / OWNER ACCEPTANCE PENDING`。实际本轮 PostgreSQL 定向入口/Scope/授权测试为 `21 passed`；Django check、迁移漂移检查通过。SQLite `1009 passed, 36 skipped, 740 subtests passed` 与 PostgreSQL `1045 passed, 740 subtests passed` 是经最终业务源码快照比对后继承的历史全应用回归证据。真实 Edge 已再次验证 1280×720 和 390×844 管理端；负责人手册为 `docs/06-Process/V12-03-管理端与统一登录验收手册.md`，隔离入口为 `http://127.0.0.1:18015/`。仅可在负责人给出操作验收结论后再决定后续；不得自动启动 V12-04、Push、触碰 `.agents/`、真实 `.env`、真实数据库或其他 Worktree。
+
 > 2026-12-07：V12-03B 已完成统一登录与管理端整合的独立验收和本地提交。专用合成 SQLite 全 apps 回归为 `1009 passed, 36 skipped, 740 subtests passed`，专用合成 PostgreSQL 全 apps 回归为 `1045 passed, 740 subtests passed`；Django check、迁移漂移检查、任务范围 Ruff 与 `git diff --check` 通过。真实 Edge 已完成桌面和 390×844 手机入口验证，最终手机数值为 `390×844 / clientWidth 375 / scrollWidth 375`。专用 ClamAV 和 `http://127.0.0.1:18015/` 仅为合成 loopback 验收资源，保留但不得影响其他环境。`V12-03` 仍为 `IN_PROGRESS`；当前无后继实施授权，等待负责人基于本阶段新 HEAD 独立授权 V12-03C。三个候选账户文件、`.agents/`、真实 `.env`、真实数据库和其他 Worktree 均未触碰。
 
 > 2026-12-07：V12-03A 已完成最终收口。历史 PostgreSQL CAS/媒体回归修复为独立提交 `2aba4c739591f2287076f5499812677e0689d0a7`；最终合成 PostgreSQL 授权矩阵 36 passed、正式 apps 回归 970 passed/737 subtests passed。V12-03A 状态为 `DONE / AUTHORIZATION FOUNDATION VERIFIED`，V12-03 仍为 `IN_PROGRESS`；不得启动 V12-03B，须等负责人基于新 HEAD 授权。三个候选账户文件与 `.agents/` 保持未提交且未触碰，未操作真实 `.env`、真实数据库或其他 Worktree。

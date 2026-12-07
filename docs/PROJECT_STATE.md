@@ -1,5 +1,12 @@
 # OpsAI 项目当前状态
 
+## 2026-12-07：V12-03C 双端联合技术验收通过，等待负责人操作验收
+
+- V12-03B 实现提交 `eede86f4a6952315dcc96dc1410719fe5820cd25` 已逐项按原始 B01--B18 含义复核；三个原候选账户文件实际已在该提交内，本轮已更正 V12-03B 报告的错误暂存描述，不改写 Git 历史。
+- 本轮在专用合成 PostgreSQL 环境实际执行产品入口、Scope 与授权专项 `21 passed`，并执行 Django check 与 `makemigrations --check --dry-run`；最终业务源码与 `source-r4` 在忽略行尾差异后匹配。SQLite `1009 passed, 36 skipped, 740 subtests passed` 和 PostgreSQL `1045 passed, 740 subtests passed` 为可继承的历史全应用回归证据，不是本轮重跑结果。
+- 真实 Edge 再次读取 1280×720 与 390×844 管理端布局；手机为 `innerWidth=390`、`innerHeight=844`、`clientWidth=375`、`scrollWidth=375`，无影响核心操作的横向溢出。负责人验收入口与安全合成账号操作见 `docs/06-Process/V12-03-管理端与统一登录验收手册.md`。
+- `V12-03` 当前为 `VERIFY / OWNER ACCEPTANCE PENDING`；V12-03A 为 DONE，V12-03B 为 `DONE / IMPLEMENTATION VERIFIED`，V12-03C 为 `TECHNICAL ACCEPTANCE PASS / OWNER ACCEPTANCE PENDING`。这不表示 V12-04～V12-12 开工、真实生产上线或远端同步。
+
 ## 2026-12-07：V12-03B 统一登录与管理端整合完成
 
 - `V12-03B` 已在负责人一次性专项授权下完成，不改变通用 Skill 政策。统一登录会按真实产品角色与当前授权跳转；普通用户不取得管理入口，正常管理员进入知识管理端，技术超级用户或旧 Group/作者/空间负责人不构成 V1.2 产品端旁路。
