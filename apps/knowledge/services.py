@@ -894,72 +894,56 @@ def _autosave_draft(
         allowed_media_link_ids=_active_clean_image_link_ids(draft_id=draft_id),
         change_summary=change_summary,
     )
-    if proposed_category is not None and (
-        not isinstance(proposed_category, Category)
-        or proposed_category.pk is None
-        or proposed_category.space_id != current_article.space_id
-        or not proposed_category.is_active
-    ):
-        _raise_version_write_invalid("拟变更分类必须是当前知识空间内的有效分类。")
-    proposed_category_id = (
-        proposed_category.pk
-        if proposed_category is not None and proposed_category.pk != current_article.category_id
-        else None
-    )
-    updated_at = timezone.now()
-
-    updated_rows = ArticleVersion.objects.filter(
-        pk=normalized_draft_id,
-        article_id=current_article.pk,
-        article__latest_working_version_id=normalized_draft_id,
-        status=VersionStatus.DRAFT,
-        lock_version=expected_lock_version,
-    ).update(
-        title=title,
-        summary=summary,
-        applicable_scope=applicable_scope,
-        body=body,
-        body_plaintext=body_plaintext,
-        change_summary=change_summary,
-        proposed_category_id=proposed_category_id,
-        lock_version=F("lock_version") + 1,
-        updated_at=updated_at,
-    )
-    if updated_rows != 1:
-        _raise_cas_zero_result(
-            article=current_article,
+    with transaction.atomic():
+        # PostgreSQL compiles a related-field condition in QuerySet.update() as
+        # a subquery. Under a concurrent write, that subquery can select the
+        # draft before it waits for the row lock, so it cannot guard the
+        # Article pointer and draft lock version together as a CAS operation.
+        locked_article = _lock_article_for_version_write(
+            current_article=current_article,
+            current_actor=_current_actor,
+            is_admin=_is_admin,
+        )
+        draft = _lock_current_draft(
+            locked_article=locked_article,
             draft_id=normalized_draft_id,
             expected_lock_version=expected_lock_version,
         )
+        if proposed_category is not None and (
+            not isinstance(proposed_category, Category)
+            or proposed_category.pk is None
+            or proposed_category.space_id != locked_article.space_id
+            or not proposed_category.is_active
+        ):
+            _raise_version_write_invalid("拟变更分类必须是当前知识空间内的有效分类。")
 
-    try:
-        draft = ArticleVersion.objects.get(
-            pk=normalized_draft_id,
-            article_id=current_article.pk,
+        draft.title = title
+        draft.summary = summary
+        draft.applicable_scope = applicable_scope
+        draft.body = body
+        draft.body_plaintext = body_plaintext
+        draft.change_summary = change_summary
+        draft.proposed_category_id = (
+            proposed_category.pk
+            if proposed_category is not None and proposed_category.pk != locked_article.category_id
+            else None
         )
-    except ArticleVersion.DoesNotExist as exc:
-        raise ArticleVersionWriteError(
-            DRAFT_CONFLICT,
-            "草稿状态已发生变化，请刷新后重试。",
-        ) from exc
-
-    expected_values = (
-        draft.status == VersionStatus.DRAFT,
-        draft.lock_version == expected_lock_version + 1,
-        draft.title == title,
-        draft.summary == summary,
-        draft.applicable_scope == applicable_scope,
-        draft.body == body,
-        draft.body_plaintext == body_plaintext,
-        draft.change_summary == change_summary,
-        draft.proposed_category_id == proposed_category_id,
-    )
-    if not all(expected_values):
-        raise ArticleVersionWriteError(
-            DRAFT_CONFLICT,
-            "草稿状态已发生变化，请刷新后重试。",
+        draft.lock_version += 1
+        draft.full_clean()
+        draft.save(
+            update_fields=(
+                "title",
+                "summary",
+                "applicable_scope",
+                "body",
+                "body_plaintext",
+                "change_summary",
+                "proposed_category",
+                "lock_version",
+                "updated_at",
+            )
         )
-    return draft
+        return draft
 
 
 def autosave_draft(

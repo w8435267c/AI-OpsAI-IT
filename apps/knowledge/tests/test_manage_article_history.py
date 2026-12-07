@@ -409,7 +409,11 @@ class ManageArticleHistoryTests(TestCase):
                 allowed = owner.get(media_url)
                 self.assertEqual(allowed.status_code, 200)
                 self.assertIn("private, no-store", allowed["Cache-Control"])
-                allowed.close()
+                # Close only FileResponse resources. Calling response.close()
+                # also emits request_finished inside this TestCase transaction.
+                for closer in allowed._resource_closers:
+                    closer()
+                allowed._resource_closers.clear()
 
                 denied = Client()
                 denied.force_login(self.other_editor)

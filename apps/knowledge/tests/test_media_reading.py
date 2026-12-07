@@ -78,7 +78,11 @@ class VersionMediaReadingTests(TestCase):
                 response = self.client.get(url)
                 self.assertEqual(response.status_code, 200)
                 self.assertIn("private, no-store", response["Cache-Control"])
-                response.close()
+                # Close only FileResponse resources. Calling response.close()
+                # also emits request_finished inside this TestCase transaction.
+                for closer in response._resource_closers:
+                    closer()
+                response._resource_closers.clear()
 
                 self.client.force_login(self.other)
                 self.assertEqual(self.client.get(url).status_code, 404)
