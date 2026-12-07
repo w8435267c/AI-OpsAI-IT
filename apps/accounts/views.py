@@ -7,12 +7,12 @@ from django.contrib import auth
 from django.core.cache import cache
 from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
-from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from .forms import DevLoginForm, EmployeeAuthenticationForm
 from .models import User
+from .portal import authorized_next_url, can_use_management_portal, default_portal_url
 from .roles import DEV_IDENTITY_BY_USERNAME, dev_user_deviation
 
 
@@ -40,17 +40,11 @@ def _load_safe_dev_user(username: str):
 
 
 def _safe_next(request) -> str:
-    """返回通过校验的同站 next 地址；缺失或不安全时返回空字符串，绝不外跳。"""
+    """读取候选跳转；最终登录成功后再按当前真实授权复核。"""
     next_url = request.POST.get("next") or request.GET.get("next")
     if not next_url:
         return ""
-    if url_has_allowed_host_and_scheme(
-        url=next_url,
-        allowed_hosts={request.get_host()},
-        require_https=request.is_secure(),
-    ):
-        return next_url
-    return ""
+    return next_url
 
 
 def _login_rate_limit_key(request) -> str:
@@ -86,7 +80,11 @@ def employee_login(request):
         if form.is_valid():
             cache.delete(_login_rate_limit_key(request))
             auth.login(request, form.get_user())
-            return redirect(safe_next or settings.LOGIN_REDIRECT_URL)
+            request.session["opsai_management_portal"] = can_use_management_portal(
+                user=request.user
+            )
+            target = authorized_next_url(request=request, candidate=safe_next)
+            return redirect(target or default_portal_url(user=request.user))
         _record_login_failure(request)
 
     return render(request, "accounts/employee_login.html", {"form": form, "next": safe_next})
@@ -117,7 +115,11 @@ def dev_login(request):
                 )
             else:
                 auth.login(request, user)
-                return redirect(_safe_next(request) or "accounts:dev-login")
+                request.session["opsai_management_portal"] = can_use_management_portal(
+                    user=request.user
+                )
+                target = authorized_next_url(request=request, candidate=_safe_next(request))
+                return redirect(target or default_portal_url(user=request.user))
     return render(request, "accounts/dev_login.html", {"form": form})
 
 

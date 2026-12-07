@@ -1,5 +1,13 @@
 # OpsAI 项目当前状态
 
+## 2026-12-07：V12-03B 统一登录与管理端整合完成
+
+- `V12-03B` 已在负责人一次性专项授权下完成，不改变通用 Skill 政策。统一登录会按真实产品角色与当前授权跳转；普通用户不取得管理入口，正常管理员进入知识管理端，技术超级用户或旧 Group/作者/空间负责人不构成 V1.2 产品端旁路。
+- 管理端读写合同为“有效产品角色 + 显式 Permission + 活动空间 Scope”；所有三项均在运行时重新校验。已修复并覆盖非空间负责人但具有效 Scope 的产品管理员创建知识场景，且产品管理员不能指定其他负责人。
+- 最终隔离源码快照在专用合成环境通过：SQLite `1009 passed, 36 skipped, 740 subtests passed`；PostgreSQL `1045 passed, 740 subtests passed`；Django check、迁移漂移检查、任务范围 Ruff lint/format、`git diff --check` 均通过。真实 Edge 已完成 1280×720 与 390×844 入口/管理主链路；手机最终实测 `innerWidth=390`、`innerHeight=844`、`clientWidth=375`、`scrollWidth=375`。
+- 专用 ClamAV、私有媒体和 loopback Web 服务均为合成验收资源；未读取真实 `.env`、未操作真实数据库、未 Push。验收详情见 `docs/06-Process/V12-03B-统一登录与管理端整合验收报告.md`。
+- `V12-03` 主任务保持 `IN_PROGRESS`。V12-03B 已完成独立本地提交，下一项只建议负责人基于新的精确 HEAD 单独授权 V12-03C；不得自动启动。
+
 ## 2026-12-05：V12-02 旧角色兼容与迁移设计
 
 - V12-02 已完成旧 Group、直接 Permission、技术标志、两类空间 Scope、受众读取与直接发布门槛的只读复核，设计成果位于 `docs/06-Process/V12-02-旧角色兼容与迁移回滚方案.md`。

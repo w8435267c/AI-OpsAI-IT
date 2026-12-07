@@ -3,5 +3,9 @@
 {% block title %}知识管理 | OpsAI IT 故障问答知识库{% endblock %}
 
 {% block content %}
+  <nav class="portal-switcher" aria-label="产品端切换">
+    <a href="{% url 'knowledge:home' %}">返回普通用户端</a>
+    <span>当前为管理端 · {{ request.user }}</span>
+  </nav>
   {% block manage_content %}{% endblock %}
 {% endblock %}

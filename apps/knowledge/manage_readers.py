@@ -9,6 +9,7 @@ from uuid import UUID
 from django.db.models import OuterRef, Q, QuerySet, Subquery, Value
 from django.db.models.functions import Coalesce
 
+from apps.accounts.authorization import active_management_scope_ids, has_product_role_history
 from apps.accounts.models import AccountStatus, User
 
 from .models import Article, ArticleVersion, Category, KnowledgeSpace, VersionStatus
@@ -120,7 +121,9 @@ def get_manage_article_create_options(*, actor) -> ManageArticleCreateOptions:
     )
 
     spaces = KnowledgeSpace.objects.filter(is_active=True)
-    if not is_admin:
+    if has_product_role_history(user=current_actor):
+        spaces = spaces.filter(pk__in=active_management_scope_ids(user=current_actor))
+    elif not is_admin:
         spaces = spaces.filter(owner=current_actor)
     spaces = spaces.order_by("name", "pk")
     categories = (
@@ -129,7 +132,7 @@ def get_manage_article_create_options(*, actor) -> ManageArticleCreateOptions:
         .order_by("space__name", "sort_order", "name", "pk")
     )
     owners = User.objects.none()
-    if is_admin:
+    if is_admin and not has_product_role_history(user=current_actor):
         owners = User.objects.filter(
             is_active=True,
             account_status=AccountStatus.ACTIVE,
@@ -156,7 +159,9 @@ def get_manage_article_list(*, actor) -> QuerySet[Article]:
     )
 
     articles = Article.objects.filter(space__is_active=True)
-    if not is_admin:
+    if has_product_role_history(user=current_actor):
+        articles = articles.filter(space_id__in=active_management_scope_ids(user=current_actor))
+    elif not is_admin:
         articles = articles.filter(Q(owner=current_actor) | Q(space__owner=current_actor))
 
     pending_review_versions = ArticleVersion.objects.filter(

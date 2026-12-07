@@ -75,7 +75,15 @@ def has_management_portal_access(*, user: User, now=None) -> bool:
 
 
 def has_product_role_history(*, user: User) -> bool:
-    return bool(user.pk and ProductRoleGrant.objects.filter(user_id=user.pk).exists())
+    if not user.pk:
+        return False
+    annotated = getattr(user, "_has_product_role_history", None)
+    if annotated is not None:
+        return bool(annotated)
+    cached = getattr(user, "_prefetched_objects_cache", {}).get("product_role_grants")
+    if cached is not None:
+        return bool(cached)
+    return ProductRoleGrant.objects.filter(user_id=user.pk).exists()
 
 
 def _lock_users(*user_ids):

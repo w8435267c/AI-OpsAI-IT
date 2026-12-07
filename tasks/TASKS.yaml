@@ -1,7 +1,7 @@
 project: AI-OpsAI-IT-wagtail-poc
 branch: fusion/wagtail-poc
 version: 1
-updated_at: "2026-12-05"
+updated_at: "2026-12-07"
 
 status_compatibility:
   current_standard_states: [BACKLOG, READY, IN_PROGRESS, VERIFY, DONE, BLOCKED, PAUSED, WAITING_FOR_USER]
@@ -126,8 +126,9 @@ tasks:
         - "2aba4c739591f2287076f5499812677e0689d0a7（历史 PostgreSQL CAS/媒体测试回归独立修复）"
       verification:
         - "V12-03A：DONE / AUTHORIZATION FOUNDATION VERIFIED；PostgreSQL 授权矩阵 36 passed，正式 apps 回归 970 passed、737 subtests passed。"
+        - "V12-03B：统一登录、产品角色入口、显式 Permission + 活动 Scope、管理端列表/创建/编辑以及普通用户端隔离已在专用合成 SQLite/PostgreSQL 验收环境验证；最终 apps 回归为 SQLite 1009 passed、36 skipped、740 subtests passed，PostgreSQL 1045 passed、740 subtests passed。"
       notes:
-        - "V12-03 保持 IN_PROGRESS；V12-03B 仍须由负责人基于 V12-03A 收口后的新 HEAD 单独授权。"
+        - "V12-03 保持 IN_PROGRESS；V12-03B 已完成独立实施与验收收口，等待负责人基于本阶段提交后的新 HEAD 单独授权 V12-03C。"
 
   - id: "V12-04"
     title: "直接发布服务适配"

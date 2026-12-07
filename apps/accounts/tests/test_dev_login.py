@@ -11,8 +11,10 @@ from django.contrib.auth.models import Permission
 from django.core.management import call_command
 from django.test import Client, RequestFactory, SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.accounts.forms import DevLoginForm
+from apps.accounts.models import ProductRoleCode, ProductRoleGrant
 from apps.accounts.roles import DEV_IDENTITIES, ROLE_EDITOR, SYSTEM_ROLE_BY_CODE
 from apps.knowledge.admin import ArticleAdmin
 from apps.knowledge.models import Article
@@ -55,6 +57,24 @@ class DevLoginEnabledTests(TestCase):
         response = self.client.post(self.login_url, {"username": "dev_reviewer"})
         self.assertEqual(response.status_code, 302)
         self.assertEqual(self.client.session["_auth_user_id"], str(user.pk))
+
+    def test_legacy_dev_knowledge_admin_does_not_select_management_entry(self):
+        response = self.client.post(self.login_url, {"username": "dev_knowledge_admin"})
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse("knowledge:home"))
+
+    def test_dev_identity_with_product_grant_redirects_to_management_entry(self):
+        user = User.objects.get(username="dev_knowledge_admin")
+        ProductRoleGrant.objects.create(
+            user=user,
+            role_code=ProductRoleCode.NORMAL_ADMIN,
+            effective_at=timezone.now(),
+            reason="test product portal routing",
+        )
+        response = self.client.post(self.login_url, {"username": "dev_knowledge_admin"})
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse("knowledge_manage:list"))
 
     def test_switch_across_all_four_identities(self):
         for identity in DEV_IDENTITIES:
@@ -200,7 +220,7 @@ class DevLoginEnabledTests(TestCase):
             {"username": "dev_employee", "next": "http://evil.example.com/steal"},
         )
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, self.login_url)
+        self.assertEqual(response.url, reverse("knowledge:home"))
 
     def test_safe_next_followed(self):
         response = self.client.post(
@@ -320,8 +340,8 @@ class DevLoginSettingsModuleTests(SimpleTestCase):
         self.assertIs(test_settings.DEV_LOGIN_ENABLED, False)
 
     def test_development_reads_env_switch(self):
-        dev = importlib.import_module("config.settings.development")
         with mock.patch.dict(os.environ, self._REQUIRED_ENV | {"DJANGO_DEV_LOGIN_ENABLED": "true"}):
+            dev = importlib.import_module("config.settings.development")
             importlib.reload(dev)
             self.assertIs(dev.DEV_LOGIN_ENABLED, True)
         with mock.patch.dict(
@@ -333,23 +353,23 @@ class DevLoginSettingsModuleTests(SimpleTestCase):
     def test_development_defaults_off_when_unset(self):
         # 修复后：未设置环境变量时开发环境默认关闭模拟登录，
         # 必须显式开启（安全默认值，禁止为方便而默认开启）。
-        dev = importlib.import_module("config.settings.development")
         with mock.patch.dict(os.environ, self._REQUIRED_ENV, clear=True):
+            dev = importlib.import_module("config.settings.development")
             importlib.reload(dev)
             self.assertIs(dev.DEV_LOGIN_ENABLED, False)
 
     def test_development_strict_false_values(self):
         # 仅识别 1/true/yes/on（不区分大小写）；其余值一律视为关闭。
-        dev = importlib.import_module("config.settings.development")
         for value in ("false", "0", "", "garbage", " False "):
             with mock.patch.dict(
                 os.environ, self._REQUIRED_ENV | {"DJANGO_DEV_LOGIN_ENABLED": value}
             ):
+                dev = importlib.import_module("config.settings.development")
                 importlib.reload(dev)
                 self.assertIs(dev.DEV_LOGIN_ENABLED, False, f"值 {value!r} 必须解析为关闭")
 
     def test_production_hard_disabled_even_with_env(self):
-        prod = importlib.import_module("config.settings.production")
         with mock.patch.dict(os.environ, self._REQUIRED_ENV | {"DJANGO_DEV_LOGIN_ENABLED": "true"}):
+            prod = importlib.import_module("config.settings.production")
             importlib.reload(prod)
             self.assertIs(prod.DEV_LOGIN_ENABLED, False)

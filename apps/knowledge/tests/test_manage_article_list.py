@@ -613,7 +613,9 @@ class ManageArticleListQueryTests(ManageArticleListBase):
         large_count = self.request_query_count(large_owner)
 
         self.assertEqual(small_count, large_count)
-        self.assertLessEqual(large_count, 10)
+        # V1.2 入口会在同一常数复杂度查询中读取产品角色迁移标记；
+        # 它防止已进入新授权体系的旧 Group 在撤权后重新生效。
+        self.assertLessEqual(large_count, 13)
 
     def request_query_count(self, actor):
         client = Client()

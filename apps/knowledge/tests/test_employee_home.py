@@ -340,7 +340,8 @@ class EmployeeHomeQueryTests(TestCase):
         large_count = self.request_query_count()
 
         self.assertEqual(small_count, large_count)
-        self.assertEqual(large_count, 8)
+        # 管理入口提示会检查 V1.2 产品角色迁移标记；查询仍为常数复杂度。
+        self.assertEqual(large_count, 9)
 
     def request_query_count(self):
         with CaptureQueriesContext(connection) as queries:

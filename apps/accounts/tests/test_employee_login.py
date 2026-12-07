@@ -5,11 +5,15 @@ import os
 from unittest import mock
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group as SystemGroup
 from django.core.cache import cache
+from django.core.management import call_command
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
-from apps.accounts.models import AccountStatus
+from apps.accounts.models import AccountStatus, ProductRoleCode, ProductRoleGrant
+from apps.accounts.roles import ROLE_KNOWLEDGE_ADMIN, SYSTEM_ROLE_BY_CODE
 from apps.dingtalk.authentication import map_verified_identity
 from apps.dingtalk.providers import VerifiedDingTalkIdentity
 from apps.knowledge.models import AudiencePolicy
@@ -159,6 +163,41 @@ class EmployeeLoginTests(TestCase):
         self.assertFalse(self.user.is_staff)
         self.assertFalse(self.user.is_superuser)
 
+    def test_legacy_knowledge_admin_group_does_not_select_management_portal(self):
+        call_command("sync_system_roles")
+        admin = User.objects.create_user(
+            username="pilot_knowledge_admin",
+            password="safe-admin-password",
+        )
+        admin.groups.add(
+            SystemGroup.objects.get(name=SYSTEM_ROLE_BY_CODE[ROLE_KNOWLEDGE_ADMIN].name)
+        )
+
+        response = self.client.post(
+            self.login_url,
+            {"username": "pilot_knowledge_admin", "password": "safe-admin-password"},
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse("knowledge:home"))
+
+    def test_product_normal_admin_login_redirects_to_management(self):
+        admin = User.objects.create_user(
+            username="pilot_product_admin", password="safe-admin-password"
+        )
+        ProductRoleGrant.objects.create(
+            user=admin,
+            role_code=ProductRoleCode.NORMAL_ADMIN,
+            effective_at=timezone.now(),
+            reason="test product portal routing",
+        )
+        response = self.client.post(
+            self.login_url,
+            {"username": "pilot_product_admin", "password": "safe-admin-password"},
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse("knowledge_manage:list"))
+
     def test_dingtalk_identity_mapping_still_uses_existing_employee(self):
         self.user.dingtalk_corp_id = "corp-pilot"
         self.user.dingtalk_user_id = "ding-pilot"
@@ -183,8 +222,8 @@ class ProductionLoginSettingsTests(TestCase):
     }
 
     def test_production_keeps_dev_login_disabled_and_secure_session_cookies(self):
-        production = importlib.import_module("config.settings.production")
         with mock.patch.dict(os.environ, self._REQUIRED_ENV | {"DJANGO_DEV_LOGIN_ENABLED": "true"}):
+            production = importlib.import_module("config.settings.production")
             importlib.reload(production)
 
         self.assertFalse(production.DEV_LOGIN_ENABLED)

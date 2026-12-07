@@ -1,5 +1,7 @@
 # OpsAI AI Handoff
 
+> 2026-12-07：V12-03B 已完成统一登录与管理端整合的独立验收和本地提交。专用合成 SQLite 全 apps 回归为 `1009 passed, 36 skipped, 740 subtests passed`，专用合成 PostgreSQL 全 apps 回归为 `1045 passed, 740 subtests passed`；Django check、迁移漂移检查、任务范围 Ruff 与 `git diff --check` 通过。真实 Edge 已完成桌面和 390×844 手机入口验证，最终手机数值为 `390×844 / clientWidth 375 / scrollWidth 375`。专用 ClamAV 和 `http://127.0.0.1:18015/` 仅为合成 loopback 验收资源，保留但不得影响其他环境。`V12-03` 仍为 `IN_PROGRESS`；当前无后继实施授权，等待负责人基于本阶段新 HEAD 独立授权 V12-03C。三个候选账户文件、`.agents/`、真实 `.env`、真实数据库和其他 Worktree 均未触碰。
+
 > 2026-12-07：V12-03A 已完成最终收口。历史 PostgreSQL CAS/媒体回归修复为独立提交 `2aba4c739591f2287076f5499812677e0689d0a7`；最终合成 PostgreSQL 授权矩阵 36 passed、正式 apps 回归 970 passed/737 subtests passed。V12-03A 状态为 `DONE / AUTHORIZATION FOUNDATION VERIFIED`，V12-03 仍为 `IN_PROGRESS`；不得启动 V12-03B，须等负责人基于新 HEAD 授权。三个候选账户文件与 `.agents/` 保持未提交且未触碰，未操作真实 `.env`、真实数据库或其他 Worktree。
 > R5-FINAL-VERIFY：已补齐 PG27--PG30 的专属 PostgreSQL 事务/约束/并发证据（10 passed），并记录 `c35d153` 早于最终四项证据提交的执行偏差；保留历史，不 amend。第三个提交只包含补验测试和治理纠正。
 

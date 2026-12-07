@@ -21,6 +21,7 @@
           {% if can_access_review_queue %}
             <a href="{% url 'workflow:queue' %}">审核（兼容）</a>
           {% endif %}
+          <span class="header-identity">{{ request.user }}</span>
           <form method="post" action="{% url 'employee-logout' %}">
             {% csrf_token %}
             <button type="submit">退出登录</button>

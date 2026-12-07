@@ -6,17 +6,19 @@ import json
 from copy import deepcopy
 from datetime import datetime
 
+from django.contrib.auth.models import Permission
 from django.core.exceptions import ValidationError
 from django.db import DatabaseError, IntegrityError, transaction
-from django.db.models import F, Max
+from django.db.models import F, Max, Q
 from django.utils import timezone
 
-from apps.accounts.models import AccountStatus, User
-from apps.accounts.roles import (
-    ROLE_EDITOR,
-    ROLE_KNOWLEDGE_ADMIN,
-    SYSTEM_ROLE_BY_CODE,
+from apps.accounts.authorization import (
+    active_management_scope_ids,
+    has_management_portal_access,
+    has_product_role_history,
 )
+from apps.accounts.models import AccountStatus, User
+from apps.accounts.roles import ROLE_EDITOR, ROLE_KNOWLEDGE_ADMIN, SYSTEM_ROLE_BY_CODE
 
 from .content import (
     build_body_content,
@@ -264,6 +266,25 @@ def _resolve_writer_actor(
     if not current_actor.is_active or current_actor.account_status != AccountStatus.ACTIVE:
         raise error_type(error_code, public_message)
 
+    if has_product_role_history(user=current_actor):
+        if not has_management_portal_access(user=current_actor):
+            raise error_type(error_code, public_message)
+        # 不调用 User.has_perms()：Django 技术超级用户会由该 API 隐式放行，
+        # 而 V1.2 产品端要求真实、可撤销的操作 Permission。
+        required = set(required_permissions)
+        actual = {
+            ".".join(permission)
+            for permission in Permission.objects.filter(
+                Q(user=current_actor) | Q(group__user=current_actor)
+            ).values_list("content_type__app_label", "codename")
+        }
+        if not required.issubset(actual):
+            raise error_type(error_code, public_message)
+        # 新产品资格不携带旧对象范围旁路；后续由活动 Scope 过滤。
+        return current_actor, False, True
+
+    # V12-10 真实迁移前，未进入新授权体系的既有编辑/审核兼容账号继续
+    # 按原合同工作；它们永远不能据此被识别为 V1.2 产品管理员。
     role_names = set(
         current_actor.groups.filter(name__in=(_EDITOR_ROLE_NAME, _ADMIN_ROLE_NAME)).values_list(
             "name", flat=True
@@ -322,6 +343,13 @@ def _resolve_creation_context(
 
     if not current_space.is_active:
         _raise_invalid("知识空间未启用。")
+    if has_product_role_history(
+        user=current_actor
+    ) and current_space.pk not in active_management_scope_ids(user=current_actor):
+        raise ArticleCreationError(
+            ARTICLE_CREATE_PERMISSION_DENIED,
+            "没有创建文章的权限。",
+        )
     if current_category.space_id != current_space.pk:
         raise ArticleCreationError(
             SPACE_CATEGORY_MISMATCH,
@@ -330,10 +358,19 @@ def _resolve_creation_context(
     if not current_category.is_active:
         _raise_invalid("业务分类未启用。")
 
-    if is_admin:
+    # V1.2 产品管理员的创建范围已由有效 Space Scope 在上方收窄，不能再以
+    # 旧“空间负责人”合同阻止其在获授空间创建知识。产品端也不提供任意指定
+    # 负责人的旁路：未显式指定时只能由当前管理员成为负责人。
+    product_managed_actor = has_product_role_history(user=current_actor)
+    if is_admin or product_managed_actor:
         requested_owner = current_actor if owner is None else owner
         if not _saved_instance(requested_owner, User):
             _raise_invalid("知识负责人无效。")
+        if product_managed_actor and requested_owner.pk != current_actor.pk:
+            raise ArticleCreationError(
+                ARTICLE_CREATE_PERMISSION_DENIED,
+                "产品管理员不能指定其他知识负责人。",
+            )
         try:
             current_owner = user_query.get(pk=requested_owner.pk)
         except User.DoesNotExist as exc:
@@ -560,6 +597,9 @@ def _validate_article_version_write_access(
 
 
 def _has_article_version_object_access(*, actor: User, article: Article, is_admin: bool) -> bool:
+    if has_product_role_history(user=actor):
+        # V1.2 产品端不保留作者、空间负责人或旧管理员组的隐式对象旁路。
+        return article.space_id in active_management_scope_ids(user=actor)
     return is_admin or article.owner_id == actor.pk or article.space.owner_id == actor.pk
 
 
