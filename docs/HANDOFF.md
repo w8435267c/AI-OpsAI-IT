@@ -1,6 +1,7 @@
 # OpsAI AI Handoff
 
 > 2026-12-07：V12-03A 已完成最终收口。历史 PostgreSQL CAS/媒体回归修复为独立提交 `2aba4c739591f2287076f5499812677e0689d0a7`；最终合成 PostgreSQL 授权矩阵 36 passed、正式 apps 回归 970 passed/737 subtests passed。V12-03A 状态为 `DONE / AUTHORIZATION FOUNDATION VERIFIED`，V12-03 仍为 `IN_PROGRESS`；不得启动 V12-03B，须等负责人基于新 HEAD 授权。三个候选账户文件与 `.agents/` 保持未提交且未触碰，未操作真实 `.env`、真实数据库或其他 Worktree。
+> R5-FINAL-VERIFY：已补齐 PG27--PG30 的专属 PostgreSQL 事务/约束/并发证据（10 passed），并记录 `c35d153` 早于最终四项证据提交的执行偏差；保留历史，不 amend。第三个提交只包含补验测试和治理纠正。
 
 > 2026-12-05 更新：V12-02 已完成旧角色兼容、迁移预览及安全回滚设计，状态为 `DONE / MIGRATION DESIGN PASS`。设计文件为 `docs/06-Process/V12-02-旧角色兼容与迁移回滚方案.md`；未实施业务代码、真实迁移、数据库或账号权限变更。当前没有已授权实施任务，下一项仅建议 V12-03，必须基于本次收口后的精确 HEAD 单独授权。
 

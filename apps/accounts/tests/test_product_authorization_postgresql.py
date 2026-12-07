@@ -6,7 +6,7 @@ from datetime import timedelta
 from unittest import skipUnless
 
 from django.contrib.auth.models import Permission
-from django.db import close_old_connections, connection, transaction
+from django.db import IntegrityError, close_old_connections, connection, transaction
 from django.test import TransactionTestCase
 from django.utils import timezone
 
@@ -23,7 +23,8 @@ from apps.accounts.models import (
     ProductRoleGrant,
     User,
 )
-from apps.knowledge.models import AudiencePolicy, KnowledgeSpace, SpaceType
+from apps.audit.models import AuditEvent
+from apps.knowledge.models import AudiencePolicy, KnowledgeManagerSpaceScope, KnowledgeSpace, SpaceType
 from unittest.mock import patch
 
 
@@ -366,3 +367,85 @@ class ProductAuthorizationPostgreSQLMatrixTests(TransactionTestCase):
             with self.assertRaises(RuntimeError):
                 grant_management_scope(actor=self.actor, manager=manager, space=space, effective_at=self._future(), reason="audit")
         self.assertFalse(space.knowledge_manager_scopes.exists())
+
+    def test_pg27_scope_grant_audit_failure_rolls_back_and_recovers(self):
+        manager = User.objects.create_user(username="pg27-manager")
+        self._grant_manager(manager)
+        space = self._space("pg27-space")
+        before = list(space.knowledge_manager_scopes.values("pk", "version", "granted_by_id"))
+
+        with patch("apps.accounts.authorization.AuditEvent.objects.create", side_effect=RuntimeError("audit unavailable")):
+            with self.assertRaises(RuntimeError):
+                grant_management_scope(
+                    actor=self.actor, manager=manager, space=space,
+                    effective_at=self._future(), reason="pg27 rollback",
+                )
+        self.assertEqual(list(space.knowledge_manager_scopes.values("pk", "version", "granted_by_id")), before)
+
+        scope = grant_management_scope(
+            actor=self.actor, manager=manager, space=space,
+            effective_at=self._future(), reason="pg27 recovery",
+        )
+        self.assertTrue(scope.is_active)
+
+    def test_pg28_scope_revoke_audit_failure_rolls_back_and_recovers(self):
+        manager = User.objects.create_user(username="pg28-manager")
+        self._grant_manager(manager)
+        space = self._space("pg28-space")
+        scope = grant_management_scope(
+            actor=self.actor, manager=manager, space=space,
+            effective_at=self._future(), reason="pg28 fixture",
+        )
+        before = (scope.is_active, scope.revoked_at, scope.revoked_by_id, scope.version)
+        with patch("apps.accounts.authorization.AuditEvent.objects.create", side_effect=RuntimeError("audit unavailable")):
+            with self.assertRaises(RuntimeError):
+                revoke_management_scope(actor=self.actor, scope_id=scope.pk)
+        scope.refresh_from_db()
+        self.assertEqual((scope.is_active, scope.revoked_at, scope.revoked_by_id, scope.version), before)
+
+        revoke_management_scope(actor=self.actor, scope_id=scope.pk)
+        scope.refresh_from_db()
+        self.assertIsNotNone(scope.revoked_at)
+
+    def test_pg29_database_unique_constraint_rolls_back_and_connection_recovers(self):
+        manager = User.objects.create_user(username="pg29-manager")
+        self._grant_manager(manager)
+        space = self._space("pg29-space")
+        existing = grant_management_scope(
+            actor=self.actor, manager=manager, space=space,
+            effective_at=self._future(), reason="pg29 fixture",
+        )
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                KnowledgeManagerSpaceScope.objects.create(manager=manager, space=space)
+        self.assertEqual(space.knowledge_manager_scopes.count(), 1)
+        self.assertEqual(space.knowledge_manager_scopes.get().pk, existing.pk)
+
+        other_space = self._space("pg29-recovery")
+        recovered = grant_management_scope(
+            actor=self.actor, manager=manager, space=other_space,
+            effective_at=self._future(), reason="pg29 recovery",
+        )
+        self.assertTrue(recovered.is_active)
+
+    def test_pg30_concurrent_failure_has_no_partial_grant_or_audit_and_recovers(self):
+        target = User.objects.create_user(username="pg30-target")
+        start = self._future()
+        results = self._race(
+            lambda: self._grant_role(user=target, effective_at=start),
+            lambda: self._grant_role(user=target, effective_at=start),
+        )
+        self.assertEqual(sorted(results), ["rejected", "success"])
+        grants = ProductRoleGrant.objects.filter(user=target, revoked_at__isnull=True)
+        self.assertEqual(grants.count(), 1)
+        self.assertEqual(grants.get().version, 1)
+        self.assertEqual(
+            AuditEvent.objects.filter(metadata__target_user_id=str(target.pk)).count(), 1
+        )
+
+        revoke_product_role(actor=self.actor, grant_id=grants.get().pk)
+        later = self._future(30)
+        follow_up = self._grant_role(
+            user=target, effective_at=later, expires_at=later + timedelta(minutes=1)
+        )
+        self.assertEqual(follow_up.effective_at, later)

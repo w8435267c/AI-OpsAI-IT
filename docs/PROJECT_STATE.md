@@ -379,6 +379,7 @@ DATA-01、审核 Web E2E 与多格式导入均已有各自独立证据；当前�
 - 历史 ArticleVersion PostgreSQL CAS 缺陷已独立修复并提交 `2aba4c739591f2287076f5499812677e0689d0a7`；修复以文章与当前草稿行锁事务取代跨表 `QuerySet.update()` 子查询 CAS，真实 PostgreSQL 并发复现由 RED 变为 GREEN。
 - 最终候选在专用合成 PostgreSQL 上完成产品授权/Admin/可信时间矩阵 `36 passed`，正式 `apps` 回归 `970 passed, 737 subtests passed`；PG01--PG30 的角色、范围、最后长期超级管理员、审计失败回滚与入口防绕过证据已登记于 V12-03A 验收报告。
 - V12-03A 为 `DONE / AUTHORIZATION FOUNDATION VERIFIED`；V12-03 主任务仍为 `IN_PROGRESS`，V12-03B 未获授权。未读取真实 `.env`、未操作真实数据库或其他 Worktree，也未 Push。
+- R5-FINAL-VERIFY 已补齐 PG27--PG30：空间授权/撤销审计失败回滚、真实唯一约束冲突回滚和独立连接并发失败无残留均通过。此前 `c35d153` 早于四项专属证据创建的执行偏差已如实保留并由后续测试/治理提交纠正；不改写已有 Git 历史。
 
 - 负责人已授权 `V12-03` 从 `BACKLOG` 变更为 `IN_PROGRESS`；当前仅完成其内部阶段 V12-03A 的模型、迁移、受控授权服务、Admin 防旁路及基础测试实现，尚未创建本地提交或推送。
 - 关键安全契约为：有效产品 `SUPER_ADMIN` 加显式直接 Permission 才能执行高风险写入；任一受支持的授权变更后保留至少一名长期合格超级管理员。技术数据库管理员的直接 SQL 操作属于明确的基础设施信任边界，不构成业务入口。
