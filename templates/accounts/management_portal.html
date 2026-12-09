@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}产品管理端 | OpsAI IT 故障问答知识库{% endblock %}
+
+{% block content %}
+  <nav class="portal-switcher" aria-label="产品端切换">
+    <a href="{% url 'knowledge:home' %}">返回普通用户端</a>
+    <span>当前为管理端 · {{ request.user }}</span>
+  </nav>
+  <section class="empty-state" aria-labelledby="management-title">
+    <p>OPSAI MANAGEMENT</p>
+    <h1 id="management-title">OpsAI 管理端</h1>
+    <p>当前产品角色：{{ product_role }}</p>
+    <p>当前账号暂无已授权的知识管理功能。如需使用，请联系授权管理人员。</p>
+  </section>
+{% endblock %}

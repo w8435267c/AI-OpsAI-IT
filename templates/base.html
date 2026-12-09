@@ -15,8 +15,8 @@
       <nav aria-label="主要导航">
         <a href="{% url 'knowledge:home' %}">首页</a>
         {% if request.user.is_authenticated %}
-          {% if can_access_knowledge_management %}
-            <a href="{% url 'knowledge_manage:list' %}">进入管理端</a>
+          {% if can_access_knowledge_management or request.session.opsai_management_portal %}
+            <a href="{% url 'management-portal' %}">进入管理端</a>
           {% endif %}
           {% if can_access_review_queue %}
             <a href="{% url 'workflow:queue' %}">审核（兼容）</a>

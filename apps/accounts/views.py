@@ -4,6 +4,7 @@ import hashlib
 
 from django.conf import settings
 from django.contrib import auth
+from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
 from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
@@ -12,6 +13,7 @@ from django.views.decorators.http import require_POST
 
 from .forms import DevLoginForm, EmployeeAuthenticationForm
 from .models import User
+from .authorization import resolve_product_role
 from .portal import authorized_next_url, can_use_management_portal, default_portal_url
 from .roles import DEV_IDENTITY_BY_USERNAME, dev_user_deviation
 
@@ -96,6 +98,20 @@ def employee_logout(request):
     """正式登录只允许通过受 CSRF 保护的 POST 退出。"""
     auth.logout(request)
     return redirect(settings.LOGIN_URL)
+
+
+@never_cache
+@login_required
+def management_portal(request):
+    """产品管理端入口；具体知识路由仍各自执行 Permission/Scope 校验。"""
+    if not can_use_management_portal(user=request.user):
+        return HttpResponse("没有进入产品管理端的权限。", status=403)
+    from apps.knowledge.manage_readers import can_access_manage_article_list
+
+    if can_access_manage_article_list(actor=request.user):
+        return redirect("knowledge_manage:list")
+    role = resolve_product_role(user=request.user)
+    return render(request, "accounts/management_portal.html", {"product_role": role or "管理员"})
 
 
 @never_cache

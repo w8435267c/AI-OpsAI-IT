@@ -20,7 +20,7 @@ def can_use_management_portal(*, user) -> bool:
 
 def default_portal_url(*, user) -> str:
     """返回登录后的默认产品端；不会由旧 Group 或技术标志影响。"""
-    return "/manage/knowledge/" if can_use_management_portal(user=user) else "/"
+    return "/manage/" if can_use_management_portal(user=user) else "/"
 
 
 def authorized_next_url(*, request, candidate: str) -> str:
@@ -46,7 +46,10 @@ def authorized_next_url(*, request, candidate: str) -> str:
     # 管理端 next 不能只按 URL 前缀放行。登录完成后仅允许已经通过
     # 当前列表操作合同的知识管理入口；其他管理目标可能还包含文章、版本
     # 或审核对象，缺少对象上下文时一律拒绝，由用户从已授权入口继续操作。
-    if match.namespace == "knowledge_manage":
+    if match.url_name == "management-portal":
+        if not can_use_management_portal(user=request.user):
+            return ""
+    elif match.namespace == "knowledge_manage":
         if match.url_name != "list":
             return ""
         from apps.knowledge.manage_readers import can_access_manage_article_list

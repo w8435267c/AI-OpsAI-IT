@@ -196,7 +196,17 @@ class EmployeeLoginTests(TestCase):
             {"username": "pilot_product_admin", "password": "safe-admin-password"},
         )
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, reverse("knowledge_manage:list"))
+        self.assertEqual(response.url, reverse("management-portal"))
+
+    def test_product_admin_without_knowledge_access_gets_safe_portal_empty_state(self):
+        admin = User.objects.create_user(username="portal_only", password="safe-admin-password")
+        ProductRoleGrant.objects.create(
+            user=admin, role_code=ProductRoleCode.SUPER_ADMIN,
+            effective_at=timezone.now(), reason="test safe portal",
+        )
+        response = self.client.post(self.login_url, {"username": admin.username, "password": "safe-admin-password"}, follow=True)
+        self.assertContains(response, "当前账号暂无已授权的知识管理功能")
+        self.assertEqual(self.client.get("/manage/knowledge/").status_code, 403)
 
     def test_dingtalk_identity_mapping_still_uses_existing_employee(self):
         self.user.dingtalk_corp_id = "corp-pilot"
