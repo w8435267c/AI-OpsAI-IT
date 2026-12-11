@@ -1,0 +1,4 @@
+interface:
+  display_name: "OpsAI Django 后端开发"
+  short_description: "OpsAI Django 后端需求分析、开发规划与验收门禁"
+  default_prompt: "请按 OpsAI 项目规则分析 Django 后端任务，先规划和核对授权，再提供最小实现方案。"

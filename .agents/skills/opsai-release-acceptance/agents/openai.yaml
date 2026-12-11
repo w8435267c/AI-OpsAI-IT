@@ -1,0 +1,4 @@
+interface:
+  display_name: "OpsAI 发布与交付验收"
+  short_description: "OpsAI 多层发布门禁与证据化验收"
+  default_prompt: "审查 OpsAI 单项、阶段、试点或生产发布验收证据，区分技术结论与负责人审批；不自动发布、部署或批准生产。"

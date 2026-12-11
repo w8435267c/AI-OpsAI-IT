@@ -1,0 +1,4 @@
+interface:
+  display_name: "OpsAI 跨会话与跨设备项目交接"
+  short_description: "OpsAI 项目交接与恢复冲突安全门禁"
+  default_prompt: "审查或编写 OpsAI 项目交接材料，核对真实 Git、工作区、任务授权和跨设备差异；不自动迁移、推送或启动业务任务。"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "OpsAI 前端开发"
+  short_description: "OpsAI Django Templates 前端规划、安全与可访问性门禁"
+  default_prompt: "请基于 OpsAI 现有 Django Templates、CSS 和 JavaScript 资产规划前端变更，先核对权限、授权与验收。"

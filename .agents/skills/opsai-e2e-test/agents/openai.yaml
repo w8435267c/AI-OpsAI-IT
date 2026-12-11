@@ -1,0 +1,4 @@
+interface:
+  display_name: "OpsAI E2E Test"
+  short_description: "Plan and audit isolated OpsAI E2E scenarios"
+  default_prompt: "Inspect confirmed OpsAI test assets and produce a fail-closed synthetic E2E plan."

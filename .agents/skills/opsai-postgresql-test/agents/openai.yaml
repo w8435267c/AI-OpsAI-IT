@@ -1,0 +1,4 @@
+interface:
+  display_name: "OpsAI PostgreSQL Test"
+  short_description: "PostgreSQL 专项测试规划与隔离安全审查"
+  default_prompt: "请仅在合成环境中执行 PostgreSQL 测试规划、隔离前置审查和证据契约检查，不连接真实数据库。"

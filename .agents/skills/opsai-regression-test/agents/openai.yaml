@@ -1,0 +1,6 @@
+interface:
+  display_name: "OpsAI 自动化回归测试"
+  short_description: "安全盘点、规划并执行隔离的 OpsAI 回归测试"
+  default_prompt: "Use $opsai-regression-test to inventory, preflight, plan, or execute only explicitly authorized isolated synthetic regression tests and produce evidence."
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,4 @@
+interface:
+  display_name: "OpsAI Security Audit"
+  short_description: "Fail-closed static security audit for OpsAI projects"
+  default_prompt: "Run a read-only, fail-closed OpsAI security audit over explicitly authorized synthetic or project files."
